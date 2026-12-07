@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-07.9"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-07.10"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
 <style>
 :root{--bg:#f6f7f9;--fg:#1d2733;--mut:#667;--ac:#1f4e79;--card:#fff;--bd:#d9dee5}
 @media(prefers-color-scheme:dark){:root{--bg:#14181d;--fg:#e6e9ed;--mut:#9aa4b0;--ac:#6aa9e0;--card:#1c222a;--bd:#2f3844}}
@@ -27,6 +27,7 @@ td button{padding:2px 9px}
 nav#main{position:sticky;top:0;z-index:5}nav button,.sub button{white-space:nowrap}
 @media(max-width:600px){nav,.sub{gap:4px;padding-left:8px;padding-right:8px}nav button,.sub button{padding:7px 10px;font-size:14px}}
 .gv{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;color:#fff}.gv-alta{background:#b23a48}.gv-media{background:#c98a00}.gv-baixa{background:#667}tr.presente td{background:rgba(31,78,121,.08)}.guia.realce{outline:3px solid #f0a500}.guia h3{margin-top:0}
+.simg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.simc{margin:0}.simc h3{margin-top:0}.simv{font-size:30px;font-weight:700;color:var(--ac);margin:4px 0 8px}.simv span{display:block;font-size:12px;font-weight:400;color:var(--mut)}.simd{font-weight:600}
 .legBtn{font-size:12px;color:var(--mut);margin-top:6px}
 table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--bg);font-weight:600}td input:not([type=checkbox]){width:100%}
 .mut{color:var(--mut)}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.k{border:1px solid var(--bd);border-radius:8px;padding:10px;background:var(--bg)}.k span{display:block;font-size:12px;color:var(--mut)}.k b{font-size:18px}
@@ -34,7 +35,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px
 #relBox{font-family:Georgia,serif;line-height:1.6}#relBox table{font-family:system-ui}
 </style></head><body>
 <header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><h1>Apuração e Planejamento Previdenciário a partir do CNIS</h1><span><button id=btnAtu onclick="acao(this,atualizar,{ok:'Atualizado'})" title="Verifica se há versão mais recente publicada e recarrega, mantendo os dados digitados">↻ Atualizar</button> <span class=mut style="font-size:12px">versão <span id=verTxt></span></span></span></div><p>Cálculo executado inteiramente neste navegador: nenhum dado do CNIS é enviado a servidor. Valores em R$ de hoje (dez/2026), com parâmetros de 2026.</p></header>
-<nav id=main><button data-t=1 class=on onclick="tab(1)">1. Dados / CNIS</button><button data-t=2 onclick="tab(2)">2. Apuração</button><button data-t=3 onclick="tab(3)">3. Planejamento</button><button data-t=4 onclick="tab(4)">4. Imposto de renda</button><button data-t=6 onclick="tab(6)">5. Inconsistências do CNIS</button><button data-t=7 onclick="tab(7)">6. Glossário</button><button data-t=8 onclick="tab(8)">7. Como resolver</button><button data-t=5 onclick="tab(5)">8. Relatório</button></nav>
+<nav id=main><button data-t=1 class=on onclick="tab(1)">1. Dados / CNIS</button><button data-t=9 onclick="tab(9)">2. Simulador rápido</button><button data-t=2 onclick="tab(2)">3. Apuração</button><button data-t=3 onclick="tab(3)">4. Planejamento</button><button data-t=4 onclick="tab(4)">5. Imposto de renda</button><button data-t=6 onclick="tab(6)">6. Inconsistências do CNIS</button><button data-t=7 onclick="tab(7)">7. Glossário</button><button data-t=8 onclick="tab(8)">8. Como resolver</button><button data-t=5 onclick="tab(5)">9. Relatório</button></nav>
 <main>
 <section class=tab id=t1>
 <div class=card><h2>Segurado</h2><label>Nome <input id=nome style="width:260px" onchange="st.nome=this.value"></label><label>Sexo <select id=sexo onchange="st.sexo=this.value">  <option value=M>Masculino</option><option value=F>Feminino</option></select></label><label>Nascimento <input type=date id=nasc onchange="setNasc(this.value)"></label></div>
@@ -56,6 +57,11 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px
 <div class=card><nav class=sub id=subnav><button data-g=emp onclick="subTab('emp')">CLT (empregado)</button><button data-g=ci onclick="subTab('ci')">Contribuinte individual</button><button data-g=fac onclick="subTab('fac')">Facultativo</button><button data-g=cmp onclick="subTab('cmp')">Comparativo geral e MEI</button></nav><div id=catBox></div></div>
 <div class=card id=swCard><h2>Contribuinte individual 20%: quanto contribuir?</h2><div id=sweepTxt></div><div id=chB></div><div id=chG></div></div></section>
 <section class=tab id=t4 hidden><div class=card><h2>Imposto de renda por categoria (mensal)</h2><div class=sc><table id=irt></table></div><div class=warn>Tabela mensal progressiva 2026 e redutor da Lei 15.270/2025 aplicados ao rendimento bruto; desconto simplificado de R$ 607,20 usado quando mais favorável. MEI: parcela isenta pela presunção de 8%/16%/32% da receita **. Empregado: considera apenas INSS na dedução.</div></div></section>
+<section class=tab id=t9 hidden><div class=card><h2>Simulador rápido</h2><p class=mut>Informe o salário atual e veja na hora a data e o valor estimado da aposentadoria se ele permanecer. Opcionalmente, informe outro salário para comparar. Usa o CNIS carregado na aba Dados.</p>
+<div class=ctl><label>Categoria <select id=simCat onchange="rSim()"><option value=emp>Empregado (CLT)</option><option value=ci20>Contribuinte individual 20%</option><option value=ci11>Contribuinte individual 11%</option><option value=mei>MEI</option><option value=fac20>Facultativo 20%</option><option value=fac11>Facultativo 11%</option><option value=fac5>Facultativo baixa renda 5%</option></select></label></div>
+<div id=simSal><div class=ctl><label>Salário atual (R$) <input id=simS type=number step=100 style="width:130px" oninput="simSync('#simS','#simSr')"></label> <input id=simSr type=range min=1621 max=8476 step=50 style="width:260px;vertical-align:middle" oninput="simSync('#simSr','#simS')" aria-label="Ajustar salário atual"> <button onclick="acao(this,simUsarCNIS,{ok:'Aplicado'})">Usar último salário do CNIS</button></div>
+<div class=ctl><label>Comparar com outro salário (R$, opcional) <input id=simA type=number step=100 style="width:130px" oninput="simSync('#simA','#simAr')"></label> <input id=simAr type=range min=0 max=8476 step=50 value=0 style="width:260px;vertical-align:middle" oninput="simSync('#simAr','#simA')" aria-label="Ajustar salário de comparação"></div></div>
+<div id=simBox></div></div></section>
 <section class=tab id=t6 hidden><div class=card><h2>Apontamento de inconsistências do CNIS</h2><p class=mut>Combina os indicadores (siglas) lidos do texto do CNIS importado com as inconsistências apuradas pelos dados: vínculos sem remuneração, competências ausentes, intervalos sem registro, remunerações abaixo do mínimo ou acima do teto, vínculos sobrepostos e atividade antes da idade mínima. Ordenado por gravidade.</p><div id=incBox></div></div></section>
 <section class=tab id=t7 hidden><div class=card><h2>Glossário de siglas do CNIS</h2><p><label>Buscar <input id=glosQ placeholder="ex.: PEXT, extemporâneo, GFIP" style="width:280px" oninput="rGlos()"></label></p><div id=glosBox></div></div></section>
 <section class=tab id=t8 hidden><div class=card><h2>Como resolver cada problema do CNIS</h2><p class=mut>Para cada tipo de inconsistência: o que significa, base legal, documentos necessários, onde pedir a regularização e efeitos. Os itens que se aplicam ao CNIS carregado aparecem primeiro. Nomes de serviços do Meu INSS podem mudar; os marcados com ** devem ser conferidos no próprio aplicativo.</p></div><div id=guiaBox></div></section>
@@ -760,6 +766,33 @@ function rGlos(){const q=($('#glosQ').value||'').trim().toUpperCase();const pres
 function rGuias(){const usados=new Set(inconsistencias(C()).map(x=>x.guia));
  $('#guiaBox').innerHTML=Object.entries(GUIAS).sort((a,b)=>(usados.has(b[0])-usados.has(a[0]))).map(([k,g])=>`<div class="card guia" id="guia-${k}"><h3>${g.t}${usados.has(k)?' <span class="gv gv-alta">aplica-se ao CNIS carregado</span>':''}</h3>
  <p><b>O que significa.</b> ${g.sig}</p><p><b>Base legal.</b> ${g.base}</p><p><b>Documentos.</b> ${g.doc}</p><p><b>Onde pedir.</b> ${g.onde}</p><p><b>Efeitos e prazos.</b> ${g.efe}</p></div>`).join('');}
+// ---------- Simulador rápido (reaproveita simular()) ----------
+const SIMCATS=[['emp','Empregado (CLT)'],['ci20','Contribuinte individual 20%'],['ci11','Contribuinte individual 11%'],['mei','MEI'],['fac20','Facultativo 20%'],['fac11','Facultativo 11%'],['fac5','Facultativo baixa renda 5%']];
+let _simT=null;
+function simAgendar(){clearTimeout(_simT);_simT=setTimeout(rSim,120);}
+function simSync(de,para){$(para).value=$(de).value;simAgendar();}
+function simUsarCNIS(){const v=baseS();$('#simS').value=v.toFixed(2);$('#simSr').value=Math.round(v);rSim();return 'Último salário: '+brl(v);}
+function simResultado(cat,sal){const s=simular(C(),{cat,base:clampSC(sal),extras:false});const p=s.primeira;
+ const contrib=CATS[cat].ali(CATS[cat].base==='min'?P.minimo:clampSC(sal));const p5=p?s.melhorEm(Math.min(s.MAX,p.off+Math.round(5*365.25))):null;
+ return {s,p,p5,contrib};}
+function cardSim(tit,r,ref){if(!r.p)return `<div class="card simc"><h3>${tit}</h3><p class=mut>Sem aposentadoria alcançável no horizonte de 35 anos com essas premissas.</p></div>`;
+ const d=ref&&ref.p?r.p.valor-ref.p.valor:null;const dd=ref&&ref.p?Math.round((r.p.data-ref.p.data)/864e5/30.4375):null;
+ return `<div class="card simc"><h3>${tit}</h3><div class=simv>${brl(r.p.valor)}<span>por mês, em R$ de hoje</span></div>
+ <p>Aposentadoria em <b>${fd(r.p.data)}</b> (${Math.floor(r.p.idade)} anos), pelo <b>${r.p.nome}</b>${r.p.fp?' com fator previdenciário '+r.p.fp.f.toFixed(4):', coeficiente '+r.p.coef+'%'}; média de ${brl(r.p.media)}.</p>
+ <p>Contribuição mensal hoje: <b>${brl(r.contrib)}</b>. Valor nominal estimado na data (${(P.infl||0).toLocaleString('pt-BR')}% a.a.): ${brl(nominal(r.p.valor,r.p.data))}.</p>
+ ${r.p5?`<p>Se esperar mais 5 anos (${fd(r.p5.data)}): <b>${brl(r.p5.valor)}</b>.</p>`:''}
+ ${d!=null?`<p class=simd>${d>=0?'+':''}${brl(d)} por mês em relação a manter o salário${dd?`; data ${dd>0?dd+' meses depois':(-dd)+' meses antes'}`:''}.</p>`:''}</div>`;}
+function rSim(){const cat=$('#simCat').value;const s1=parseFloat($('#simS').value)||0;const s2=parseFloat($('#simA').value)||0;
+ const usaBase=CATS[cat].base!=='min';$('#simSal').hidden=!usaBase;
+ if(!(s1>0)&&usaBase){$('#simBox').innerHTML='<p class=mut>Informe o salário atual.</p>';return;}
+ const a=simResultado(cat,s1);let h=cardSim(usaBase?`Se permanecer com ${brl(s1)}`:'Contribuindo sobre o salário mínimo',a,null);
+ if(usaBase&&s2>0)h+=cardSim(`Se passar a ${brl(s2)}`,simResultado(cat,s2),a);
+ const avisos=[];const n=Object.keys(st.rem).length;
+ if(!st.vinc.length&&!n)avisos.push('Nenhum CNIS carregado: o cálculo considera apenas as contribuições futuras. Importe o CNIS na aba Dados.');
+ else if(n<12)avisos.push('CNIS sem remunerações suficientes: a média e o valor não são confiáveis'+(st.presume?'; tempo e carência estão sendo presumidos pelos vínculos de empregado':'')+'.');
+ if(usaBase&&(s1>P.teto||s2>P.teto))avisos.push(`Valores acima do teto (${brl(P.teto)}) são limitados ao teto para contribuição e benefício.`);
+ if(usaBase&&s1>0&&s1<P.minimo)avisos.push(`Valores abaixo do mínimo (${brl(P.minimo)}) são elevados ao mínimo.`);
+ $('#simBox').innerHTML=(avisos.length?`<div class=warn>${avisos.join('<br>')}</div>`:'')+`<div class=simg>${h}</div><p class=mut>Premissas: salário constante em R$ de hoje até a aposentadoria, contribuição sem interrupção a partir de hoje, teto e mínimo constantes em termos reais; regras de transição da EC 103/2019 e média de 100% dos salários desde 07/1994. Para cenários com reajustes ou trechos de salário, use a aba Planejamento.</p>`;}
 // ---------- Relatório ----------
 const REVISAO=[
  ['Art. 17 da EC 103/2019 (pedágio de 50%)','o benefício era calculado com coeficiente de 60% + 2% por ano; passou a ser a média de 100% dos salários multiplicada pelo fator previdenciário (art. 17, parágrafo único, EC 103/2019; art. 29, §§ 7º a 9º, Lei 8.213/1991), com expectativa de sobrevida da Tábua IBGE 2024 e acréscimo de 5 anos para a mulher.'],
@@ -794,7 +827,7 @@ function rRel(){const c=C(),S=baseS();const sim=simular(c,{cat:'ci20',base:S,ext
  $('#relBox').innerHTML=h;}
 function copiar(){const el=$('#relBox');const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy');}catch(e){}if(!ok)throw new Error('Não foi possível copiar: selecione e copie manualmente.');$('#msgCop').textContent='Relatório copiado.';}
 function render(){const t=document.querySelector('nav#main button.on').dataset.t;lerPlan();
- if(t==='1')rDados();else if(t==='2')rApur();else if(t==='6')$('#incBox').innerHTML=htmlInconsist(C());else if(t==='7')rGlos();else if(t==='8')rGuias();else if(t==='3'||t==='4'){rPlan();rIR();}else if(t==='5'){rApur();rPlan();rIR();rRel();}}
+ if(t==='1')rDados();else if(t==='2')rApur();else if(t==='9'){if(!$('#simS').value){const v=baseS();$('#simS').value=v.toFixed(2);$('#simSr').value=Math.round(v);}rSim();}else if(t==='6')$('#incBox').innerHTML=htmlInconsist(C());else if(t==='7')rGlos();else if(t==='8')rGuias();else if(t==='3'||t==='4'){rPlan();rIR();}else if(t==='5'){rApur();rPlan();rIR();rRel();}}
 
 // ---------- atualização da ferramenta ----------
 // Compara a versão embutida com a publicada; se houver nova, guarda o estado só neste navegador (sessionStorage),
