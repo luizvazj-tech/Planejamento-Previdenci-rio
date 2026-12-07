@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-07.8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-07.9"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
 <style>
 :root{--bg:#f6f7f9;--fg:#1d2733;--mut:#667;--ac:#1f4e79;--card:#fff;--bd:#d9dee5}
 @media(prefers-color-scheme:dark){:root{--bg:#14181d;--fg:#e6e9ed;--mut:#9aa4b0;--ac:#6aa9e0;--card:#1c222a;--bd:#2f3844}}
@@ -26,6 +26,7 @@ td button{padding:2px 9px}
 .sub{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:12px;border-bottom:1px solid var(--bd);padding-bottom:8px}.sub button.on{background:var(--ac);color:#fff;border-color:var(--ac)}.ctl{margin-bottom:10px}.cenBox{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:10px;background:var(--bg)}h4{font-size:14px;margin:12px 0 4px}
 nav#main{position:sticky;top:0;z-index:5}nav button,.sub button{white-space:nowrap}
 @media(max-width:600px){nav,.sub{gap:4px;padding-left:8px;padding-right:8px}nav button,.sub button{padding:7px 10px;font-size:14px}}
+.gv{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;color:#fff}.gv-alta{background:#b23a48}.gv-media{background:#c98a00}.gv-baixa{background:#667}tr.presente td{background:rgba(31,78,121,.08)}.guia.realce{outline:3px solid #f0a500}.guia h3{margin-top:0}
 .legBtn{font-size:12px;color:var(--mut);margin-top:6px}
 table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--bg);font-weight:600}td input:not([type=checkbox]){width:100%}
 .mut{color:var(--mut)}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.k{border:1px solid var(--bd);border-radius:8px;padding:10px;background:var(--bg)}.k span{display:block;font-size:12px;color:var(--mut)}.k b{font-size:18px}
@@ -33,7 +34,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px
 #relBox{font-family:Georgia,serif;line-height:1.6}#relBox table{font-family:system-ui}
 </style></head><body>
 <header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><h1>Apuração e Planejamento Previdenciário a partir do CNIS</h1><span><button id=btnAtu onclick="acao(this,atualizar,{ok:'Atualizado'})" title="Verifica se há versão mais recente publicada e recarrega, mantendo os dados digitados">↻ Atualizar</button> <span class=mut style="font-size:12px">versão <span id=verTxt></span></span></span></div><p>Cálculo executado inteiramente neste navegador: nenhum dado do CNIS é enviado a servidor. Valores em R$ de hoje (dez/2026), com parâmetros de 2026.</p></header>
-<nav id=main><button data-t=1 class=on onclick="tab(1)">1. Dados / CNIS</button><button data-t=2 onclick="tab(2)">2. Apuração</button><button data-t=3 onclick="tab(3)">3. Planejamento</button><button data-t=4 onclick="tab(4)">4. Imposto de renda</button><button data-t=5 onclick="tab(5)">5. Relatório</button></nav>
+<nav id=main><button data-t=1 class=on onclick="tab(1)">1. Dados / CNIS</button><button data-t=2 onclick="tab(2)">2. Apuração</button><button data-t=3 onclick="tab(3)">3. Planejamento</button><button data-t=4 onclick="tab(4)">4. Imposto de renda</button><button data-t=6 onclick="tab(6)">5. Inconsistências do CNIS</button><button data-t=7 onclick="tab(7)">6. Glossário</button><button data-t=8 onclick="tab(8)">7. Como resolver</button><button data-t=5 onclick="tab(5)">8. Relatório</button></nav>
 <main>
 <section class=tab id=t1>
 <div class=card><h2>Segurado</h2><label>Nome <input id=nome style="width:260px" onchange="st.nome=this.value"></label><label>Sexo <select id=sexo onchange="st.sexo=this.value">  <option value=M>Masculino</option><option value=F>Feminino</option></select></label><label>Nascimento <input type=date id=nasc onchange="setNasc(this.value)"></label></div>
@@ -55,6 +56,9 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px
 <div class=card><nav class=sub id=subnav><button data-g=emp onclick="subTab('emp')">CLT (empregado)</button><button data-g=ci onclick="subTab('ci')">Contribuinte individual</button><button data-g=fac onclick="subTab('fac')">Facultativo</button><button data-g=cmp onclick="subTab('cmp')">Comparativo geral e MEI</button></nav><div id=catBox></div></div>
 <div class=card id=swCard><h2>Contribuinte individual 20%: quanto contribuir?</h2><div id=sweepTxt></div><div id=chB></div><div id=chG></div></div></section>
 <section class=tab id=t4 hidden><div class=card><h2>Imposto de renda por categoria (mensal)</h2><div class=sc><table id=irt></table></div><div class=warn>Tabela mensal progressiva 2026 e redutor da Lei 15.270/2025 aplicados ao rendimento bruto; desconto simplificado de R$ 607,20 usado quando mais favorável. MEI: parcela isenta pela presunção de 8%/16%/32% da receita **. Empregado: considera apenas INSS na dedução.</div></div></section>
+<section class=tab id=t6 hidden><div class=card><h2>Apontamento de inconsistências do CNIS</h2><p class=mut>Combina os indicadores (siglas) lidos do texto do CNIS importado com as inconsistências apuradas pelos dados: vínculos sem remuneração, competências ausentes, intervalos sem registro, remunerações abaixo do mínimo ou acima do teto, vínculos sobrepostos e atividade antes da idade mínima. Ordenado por gravidade.</p><div id=incBox></div></div></section>
+<section class=tab id=t7 hidden><div class=card><h2>Glossário de siglas do CNIS</h2><p><label>Buscar <input id=glosQ placeholder="ex.: PEXT, extemporâneo, GFIP" style="width:280px" oninput="rGlos()"></label></p><div id=glosBox></div></div></section>
+<section class=tab id=t8 hidden><div class=card><h2>Como resolver cada problema do CNIS</h2><p class=mut>Para cada tipo de inconsistência: o que significa, base legal, documentos necessários, onde pedir a regularização e efeitos. Os itens que se aplicam ao CNIS carregado aparecem primeiro. Nomes de serviços do Meu INSS podem mudar; os marcados com ** devem ser conferidos no próprio aplicativo.</p></div><div id=guiaBox></div></section>
 <section class=tab id=t5 hidden><div class=card><p><button class=p onclick="acao(this,copiar,{ok:'Copiado'})">Copiar relatório</button> <span id=msgCop class=mut></span></p><div id=relBox></div></div></section>
 <p class=mut style="font-size:12px;margin-top:4px">** Ponto que depende de confirmação em fonte oficial (legislação, ato normativo ou publicação do órgão competente) antes de uso em parecer ou peça.</p></main>
 <script>
@@ -560,6 +564,202 @@ function metodologia(c){const ks=Object.keys(c.rem).map(Number);const baixo=ks.f
  return `<p>${st.soRem?'Contou-se como tempo apenas a competência com remuneração lançada no CNIS'+(st.presume?' ou, em vínculo de empregado, com recolhimento presumido (art. 33, § 5º, Lei 8.212/1991; art. 34, I, Lei 8.213/1991)':'')+', limitada ao período do vínculo correspondente':'Contou-se como tempo todo o período dos vínculos marcados'}, com ano de 365 dias e mês de 30 dias na exibição. A projeção supõe contribuição ininterrupta a partir de hoje, salvo cenário diverso no planejamento. Não há conversão de tempo especial. Vínculos concomitantes não somam tempo em duplicidade.</p>`+
  (baixo.length?`<p>Competências com remuneração inferior ao salário mínimo da época: ${grupos(baixo).map(([a,b])=>faixaK(a,b)).join(', ')}. ${baixo.some(k=>k>=key(2019,11))?'As posteriores a 13/11/2019 só contam com complementação, utilização de excedente ou agrupamento (art. 195, § 14, CF; art. 29 da EC 103/2019).':''}</p>`:'')+
  `<p>Coeficiente calculado por ano completo de contribuição que exceder o mínimo, conforme a literalidade do art. 26, § 2º, da EC 103/2019. Pontos a conferir no texto oficial antes de qualquer peça ou requerimento **: o requisito de mais de 33/28 anos do art. 17 da EC 103/2019, o art. 25, II, da Lei 8.213/1991 (carência de 180 contribuições) e o art. 195, § 14, da Constituição Federal (competências abaixo do mínimo).</p>`;}
+// ---------- Inconsistências, glossário e orientações do CNIS ----------
+// Indicadores conforme o Anexo V da Portaria DIRBEN/INSS nº 990/2022 ("Relação dos Indicadores Disponibilizados no CNIS"),
+// alterado pela Portaria DIRBEN/INSS nº 1.316/2025. Tipo: P = pendência (CsPendencia), I = alerta (CsIndicador), A = acerto (CsAcerto).
+const IND={
+ 'PREC-MENOR-MIN':['Recolhimento abaixo do valor mínimo; sem complementação, não conta para tempo, carência nem cálculo do benefício','minimo','alta'],
+ 'PSC-MEN-SM-EC103':['Competência com salário de contribuição abaixo do mínimo, passível de ajuste pela EC 103/2019 (complementação, utilização ou agrupamento)','minimo','alta'],
+ 'PREM-BLOQ-EC103':['Remuneração/contribuição bloqueada para ajuste da EC 103/2019','minimo','media'],
+ 'PDESFAZ-AJ-EC103':['Desfazimento de agrupamento ou utilização; bloqueia novos ajustes no ano civil','minimo','media'],
+ 'PMOV-INCONSIST':['Inconsistência de movimentação entre competências (ajustes EC 103)','minimo','media'],
+ 'PREC-FBR':['Recolhimento de facultativo baixa renda pendente de análise/validação','fbr','alta'],
+ 'PREC-FBR-ANT':['Facultativo baixa renda em competência anterior a 09/2011, inválido','fbr','alta'],
+ 'PREC-FACULTCONC':['Recolhimento de facultativo concomitante com vínculo ou atividade de filiação obrigatória','facult','alta'],
+ 'PREC-CDCONC':['Recolhimento em duplicidade, concomitante com outro tipo de filiação','facult','media'],
+ 'PREC-CSE':['Recolhimento de segurado especial pendente de comprovação','especialrural','alta'],
+ 'PREC-COD1821':['Recolhimento com código 1821 (mandato eletivo, 1998 a 2004) pendente de complementação','mandato','media'],
+ 'PREC-LC150-DOM':['Recolhimento de empregado doméstico em GPS após 09/2015 (deveria ser pelo DAE/eSocial)','domestico','media'],
+ 'PREC-PMIG-DOM':['Recolhimento de empregado doméstico sem vínculo correspondente comprovado','domestico','alta'],
+ 'PREC-OBITO':['Recolhimento posterior ao mês do óbito','cadastro','media'],
+ 'PEXT':['Vínculo com informação extemporânea, passível de comprovação','extemp','alta'],
+ 'PREM-EXT':['Remuneração de contribuinte individual prestador de serviço informada fora do prazo, passível de comprovação','extemp','alta'],
+ 'PREM-FVIN':['Remuneração posterior ao fim do vínculo; não é computada','datas','alta'],
+ 'PREM-IVIN':['Remuneração anterior ao início do vínculo; não é computada','datas','alta'],
+ 'PADM-EMPR':['Data de admissão anterior ao início ou posterior ao encerramento da atividade do empregador (cadastro RFB)','datas','alta'],
+ 'PRES-EMPR':['Data de rescisão posterior ao encerramento ou anterior ao início da atividade do empregador','datas','alta'],
+ 'PSUC-DIVERG-DT-ADM':['Divergência de data de admissão em sucessão de empregador','datas','media'],
+ 'PEMP-CAD':['Faltam dados cadastrais do empregador','empregador','media'],
+ 'PEMP-IDINV':['Identificador do empregador inválido','empregador','media'],
+ 'PCEI-EQP-INV':['Identificador CEI equiparado inválido','empregador','media'],
+ 'PDIV-DADOS-GFIP':['Divergência de dados cadastrais do trabalhador na GFIP','cadastro','media'],
+ 'PVIN-IRREG':['Vínculo em situação de irregularidade, resultante de apuração de indício de fraude','irregular','alta'],
+ 'PVIN-CAGED':['Vínculo oriundo exclusivamente do CAGED','extemp','media'],
+ 'PVIN-AGRUP-INC':['Agrupamento de vínculos incompleto','datas','media'],
+ 'PVIN-RE':['Causa de rescisão estimada (fonte sem a informação)','datas','baixa'],
+ 'PVIN-REC-PROCTRAB':['Vínculo reconhecido em processo trabalhista','trabalhista','media'],
+ 'PREM-NASC':['Remuneração em competência anterior à data de nascimento','idade','alta'],
+ 'PDT-NASC-FIL-INV':['Vínculo ou contribuição em período anterior à idade mínima permitida','idade','alta'],
+ 'PREM-OBITO':['Remuneração posterior ao óbito','cadastro','media'],
+ 'PRPPS':['Vínculo com regime próprio de previdência (RPPS)','rpps','media'],
+ 'PNIT-CRIT':['NIT em faixa crítica','nit','media'],'PNIT-IND':['NIT indeterminado','nit','media'],'PNIT-SC':['NIT não encontrado','nit','media'],'PNIT-SUP':['NIT com indício de superposição de dados de pessoas','nit','alta'],
+ 'PSE-NEG':['Período de segurado especial (CAFIR/RGP) pendente de ratificação ou exclusão','especialrural','media'],'PSE-PEN':['Período de segurado especial pendente de ratificação','especialrural','media'],'PSE-POS':['Período de segurado especial pendente de ratificação','especialrural','media'],
+ 'NDET':['Data de início do vínculo estimada na migração de dados','datas','media'],
+ 'IREC-INDPEND':['Competências com indicadores ou pendências que exigem detalhamento','info','baixa'],
+ 'IREM-INDPEND':['Remunerações com indicadores ou pendências que exigem detalhamento','info','baixa'],
+ 'IREC-LC123':['Recolhimento no plano simplificado (LC 123/2006, 11%)','simplificado','media'],
+ 'IREC-LC123-SUP':['Recolhimento no plano simplificado acima do salário mínimo','simplificado','media'],
+ 'IREC-MEI':['Recolhimento com código de MEI','simplificado','media'],
+ 'IREC-FBR':['Recolhimento de facultativo baixa renda já validado','fbr','baixa'],
+ 'IREC-FBR-DEF':['Recolhimento de facultativo baixa renda deferido','fbr','baixa'],
+ 'IREC-LIM-SM':['Contribuição limitada ao salário mínimo','info','baixa'],'ISALMIN':['Contribuição limitada ao salário mínimo','info','baixa'],
+ 'IRECOL':['Recolhimento feito por documento de arrecadação (GPS)','info','baixa'],
+ 'IREC-DESINDEXA':['Contribuição desindexada para fins de indenização','info','baixa'],
+ 'IEAN':['Exposição a agente nocivo informada pelo empregador, passível de comprovação','especial','media'],
+ 'IDT':['Demanda de natureza trabalhista (GFIP código 650)','trabalhista','media'],
+ 'IREM-RECL-TRAB':['Remuneração com parcela de reclamatória trabalhista','trabalhista','baixa'],
+ 'IREM-ACD':['Remuneração com parcela de acordo, convenção ou dissídio coletivo','info','baixa'],
+ 'IVIN-JORN-DIFERENCIADA':['Vínculo com jornada inferior a 44 horas semanais','info','baixa'],
+ 'IVIN-TRAB-INTERM':['Vínculo com informações de trabalho intermitente','minimo','baixa'],
+ 'IREM-TRAB-INTERM':['Remuneração de trabalho intermitente','minimo','baixa'],
+ 'ISE-CVU':['Período de segurado especial concomitante com período urbano','especialrural','baixa'],
+ 'IAGRUP-SM-EC103':['Competência favorecida por agrupamento, que ficou igual ao mínimo','minimo','baixa'],
+ 'IAGRUP-MN-SM-EC103':['Competência favorecida por agrupamento, mas ainda abaixo do mínimo','minimo','media'],
+ 'IAGRUP-VR-EC103':['Competência cedente que ficou com valor residual','minimo','baixa'],
+ 'IAGRUP-ZER-EC103':['Competência cedente que ficou zerada','minimo','media'],
+ 'ICOMPL-VR-SM-EC103':['Competência com complementação ao valor mínimo','minimo','baixa'],
+ 'IUTILIZ-EXC-EC103':['Competência favorecida com excedente de outras, ficando igual ao mínimo','minimo','baixa'],
+ 'IUTILIZ-EXC-MN-SM-EC103':['Competência favorecida com excedente, mas ainda abaixo do mínimo','minimo','media'],
+ 'ICED-VR-EXC-EC103':['Competência que cedeu valor excedente a outra','minimo','baixa'],
+ 'AEXT-VT':['Vínculo extemporâneo totalmente confirmado pelo INSS','extemp','baixa'],'AEXT-VP':['Vínculo extemporâneo parcialmente confirmado pelo INSS','extemp','media'],
+ 'AEXT-IND':['Vínculo extemporâneo não confirmado pelo INSS','extemp','alta'],
+ 'AEXT-VTJ':['Extemporâneo totalmente confirmado por decisão judicial','extemp','baixa'],'AEXT-VTR':['Extemporâneo totalmente confirmado por decisão recursal','extemp','baixa'],
+ 'AEXT-VPT':['Extemporâneo parcialmente confirmado por decisão judicial','extemp','media'],'AEXT-VPR':['Extemporâneo parcialmente confirmado por decisão recursal','extemp','media'],
+ 'AEXT-INDJ':['Extemporâneo não confirmado por decisão judicial','extemp','alta'],'AEXT-INDR':['Extemporâneo não confirmado por decisão recursal','extemp','alta'],
+ 'AVRC-DEF':['Acerto de vínculos deferido pelo INSS','info','baixa'],'AVRC-DEFJ':['Acerto de vínculos deferido por decisão judicial','info','baixa'],'AVRC-DEFR':['Acerto de vínculos deferido por decisão recursal','info','baixa'],
+ 'AVRC-INDJ':['Acerto de vínculos negado por decisão judicial','extemp','alta'],'AVRC-INDR':['Acerto de vínculos negado por decisão recursal','extemp','alta'],
+ 'ASE-DEF':['Período de segurado especial ratificado e incluído no CNIS','especialrural','baixa'],'ASE-IND':['Período de segurado especial autodeclarado e não ratificado','especialrural','media']};
+const normInd=s=>s.toUpperCase().replace(/[-_]/g,'');
+const INDN=Object.fromEntries(Object.keys(IND).map(k=>[normInd(k),k]));
+const GRAV={alta:'Alta',media:'Média',baixa:'Informativa'};
+// Termos gerais do extrato
+const TERMOS=[['CNIS','Cadastro Nacional de Informações Sociais: base que reúne vínculos, remunerações e contribuições (art. 29-A, Lei 8.213/1991)'],
+ ['NIT','Número de Identificação do Trabalhador (equivale ao PIS/PASEP ou ao número atribuído pelo INSS ao contribuinte)'],['PIS/PASEP','Programa de Integração Social / Programa de Formação do Patrimônio do Servidor Público; número usado como NIT'],
+ ['NB','Número do benefício'],['CBO','Classificação Brasileira de Ocupações'],['CNPJ','Cadastro Nacional da Pessoa Jurídica do empregador'],['CEI','Cadastro Específico do INSS (obras e equiparados; substituído pelo CNO/CAEPF) **'],
+ ['GFIP','Guia de Recolhimento do FGTS e de Informações à Previdência Social: declaração do empregador que alimenta o CNIS (até a substituição pelo eSocial/DCTFWeb)'],
+ ['eSocial','Sistema de escrituração digital das obrigações trabalhistas e previdenciárias, que substitui a GFIP'],['DCTFWeb','Declaração de débitos e créditos tributários federais previdenciários, integrada ao eSocial'],
+ ['GPS','Guia da Previdência Social: documento de recolhimento do contribuinte individual, facultativo e doméstico (até 09/2015)'],['DAE','Documento de Arrecadação do eSocial (doméstico, LC 150/2015)'],['DAS','Documento de Arrecadação do Simples Nacional (inclui a contribuição do MEI)'],
+ ['DARF','Documento de Arrecadação de Receitas Federais; usado na complementação de competências abaixo do mínimo (EC 103/2019)'],['RAIS','Relação Anual de Informações Sociais'],['CAGED','Cadastro Geral de Empregados e Desempregados'],
+ ['CTPS','Carteira de Trabalho e Previdência Social (física ou digital)'],['CTC','Certidão de Tempo de Contribuição (contagem recíproca entre regimes, art. 96, Lei 8.213/1991)'],['RPPS','Regime Próprio de Previdência Social (servidores)'],['RGPS','Regime Geral de Previdência Social'],
+ ['Seq.','Número sequencial da relação previdenciária no extrato'],['Origem do vínculo','Empregador ou fonte da informação (empresa, recolhimento, benefício)'],['Tipo filiado no vínculo','Categoria do segurado: empregado, doméstico, contribuinte individual, facultativo, segurado especial etc.'],
+ ['Data início / Data fim','Datas do vínculo informadas pela fonte; data fim em branco indica vínculo sem rescisão informada'],['Últ. remun.','Última competência com remuneração informada no vínculo'],
+ ['Competência','Mês/ano a que se refere a remuneração ou contribuição'],['Remuneração / salário de contribuição','Valor declarado para a competência, limitado ao teto (art. 28, Lei 8.212/1991)'],['Data pgto.','Data de pagamento do recolhimento (contribuinte individual, facultativo, doméstico)'],
+ ['CI','Contribuinte individual (art. 11, V, Lei 8.213/1991)'],['FBR','Facultativo de baixa renda (art. 21, § 2º, II, “b”, Lei 8.212/1991)'],['MEI','Microempreendedor individual (LC 123/2006)'],['LC 123','Plano simplificado de previdência (11% ou 5% sobre o mínimo)'],
+ ['TSVE','Trabalhador sem vínculo de emprego (eSocial)'],['PPP','Perfil Profissiográfico Previdenciário (prova de atividade especial, art. 58, § 4º, Lei 8.213/1991)'],['LTCAT','Laudo Técnico das Condições Ambientais do Trabalho (art. 58, § 1º, Lei 8.213/1991)']];
+// Guias de solução
+const GUIAS={
+ semrem:{t:'Vínculo sem remuneração ou competências ausentes',sig:'O vínculo consta no CNIS, mas faltam remunerações em parte ou em todo o período. Sem elas, o INSS pode deixar de computar a competência na média e, conforme o caso, exigir prova do vínculo.',
+  base:'Art. 29-A, caput e §§ 2º e 5º, Lei 8.213/1991 (inclusão e retificação de dados do CNIS com documentos); art. 19, Decreto 3.048/1999; para empregado, presunção de recolhimento: art. 33, § 5º, Lei 8.212/1991, e art. 34, I, Lei 8.213/1991 **.',
+  doc:'CTPS, contracheques, termo de rescisão, ficha de registro, extrato analítico do FGTS, RAIS, declaração do empregador com base em folha de pagamento.',
+  onde:'Meu INSS, serviço de atualização/acerto de vínculos e remunerações ** ; empregador (retificação de GFIP ou eSocial); se não houver solução administrativa, ação judicial.',
+  efe:'Uma vez incluídas, as remunerações entram na média (art. 26, EC 103/2019) e afastam a dúvida sobre o vínculo. Pedido feito antes ou no próprio requerimento do benefício evita revisão posterior (prazo decadencial de 10 anos, art. 103, Lei 8.213/1991).'},
+ extemp:{t:'Vínculo ou remuneração extemporânea (PEXT, PREM-EXT, AEXT)',sig:'A informação foi prestada ao INSS fora do prazo legal. Fica pendente até ser comprovada; AEXT indica o resultado da análise (confirmado total ou parcialmente, ou não confirmado).',
+  base:'Art. 29-A, § 5º, Lei 8.213/1991; art. 19, Decreto 3.048/1999 **; art. 55, § 3º, Lei 8.213/1991 (início de prova material contemporânea).',
+  doc:'Documentos contemporâneos ao período: CTPS, livro ou ficha de registro, contracheques, recibos, extrato do FGTS, contrato social (para CI), notas fiscais ou RPA.',
+  onde:'Meu INSS (acerto de vínculos e remunerações) ** ou no próprio requerimento do benefício; recurso ao CRPS se indeferido; Justiça Federal.',
+  efe:'Comprovado o vínculo, a sigla passa a AEXT-VT ou AEXT-VP e o período é computado. Sem prova, o período pode ser excluído do cálculo.'},
+ minimo:{t:'Contribuição abaixo do salário mínimo (PREC-MENOR-MIN, PSC-MEN-SM-EC103)',sig:'A competência tem salário de contribuição inferior ao mínimo. A partir de 13/11/2019, só conta para tempo, carência e qualidade de segurado se for ajustada.',
+  base:'Art. 195, § 14, CF; art. 29 da EC 103/2019 (complementação, utilização do excedente ou agrupamento).',
+  doc:'Extrato do CNIS com as competências pendentes; para complementação, DARF gerado no próprio sistema.',
+  onde:'Meu INSS, serviço de ajustes para alcançar o salário mínimo (complementação, utilização ou agrupamento) **.',
+  efe:'Após o ajuste, aparecem indicadores como ICOMPL-VR-SM-EC103, IAGRUP-SM-EC103 ou IUTILIZ-EXC-EC103, e a competência passa a contar. Agrupamento e utilização são definitivos no ano civil (PDESFAZ-AJ-EC103).'},
+ fbr:{t:'Facultativo de baixa renda pendente (PREC-FBR)',sig:'Recolhimento de 5% como facultativo baixa renda ainda não validado. Sem validação, não conta como tal.',
+  base:'Art. 21, § 2º, II, “b”, e § 4º, Lei 8.212/1991 (sem renda própria, dedicado ao trabalho doméstico na própria residência, família inscrita no CadÚnico com renda de até 2 salários mínimos).',
+  doc:'Comprovante de inscrição atualizada no CadÚnico e documentos de renda familiar.',
+  onde:'CRAS do município (atualização do CadÚnico) e Meu INSS para validação; se os requisitos não forem atendidos, complementar para 11% ou 20% (art. 21, § 3º, Lei 8.212/1991).',
+  efe:'Validado, passa a IREC-FBR/IREC-FBR-DEF e conta para carência e aposentadoria por idade. A complementação exige juros (art. 21, § 3º).'},
+ facult:{t:'Recolhimento como facultativo concomitante com atividade obrigatória (PREC-FACULTCONC)',sig:'Quem exerce atividade de filiação obrigatória não pode recolher como facultativo no mesmo período.',
+  base:'Art. 13, Lei 8.213/1991 (facultativo apenas quem não está no art. 11); art. 201, § 5º, CF (vedação para participante de RPPS).',
+  doc:'Comprovação da inexistência da atividade concomitante ou, se for o caso, pedido de restituição ou de reaproveitamento do recolhimento.',
+  onde:'Meu INSS (acerto de recolhimentos) ** e Receita Federal para restituição (PER/DCOMP) **.',
+  efe:'O recolhimento indevido não soma tempo; avaliar conversão ou restituição.'},
+ datas:{t:'Datas incompatíveis com o vínculo ou com o empregador (PREM-FVIN, PREM-IVIN, PADM-EMPR, PRES-EMPR, NDET)',sig:'Remuneração fora do período do vínculo, datas fora da atividade do empregador no cadastro da Receita Federal ou data estimada na migração.',
+  base:'Art. 29-A, § 2º, Lei 8.213/1991; art. 19, Decreto 3.048/1999 **.',
+  doc:'CTPS com datas de admissão e saída, termo de rescisão, ficha de registro, contrato social e certidões da Junta Comercial (para datas do empregador).',
+  onde:'Meu INSS (acerto de vínculos e remunerações) ** ; empregador para retificar GFIP/eSocial.',
+  efe:'Corrigidas as datas, as remunerações passam a ser computadas no vínculo correto.'},
+ irregular:{t:'Vínculo com indício de irregularidade (PVIN-IRREG)',sig:'O INSS apurou indício de fraude no vínculo; o período fica fora do cômputo até a prova da regularidade.',
+  base:'Art. 29-A, § 5º, Lei 8.213/1991; art. 55, § 3º, Lei 8.213/1991.',doc:'Prova robusta e contemporânea do trabalho: contracheques, FGTS, testemunhas com início de prova material, documentos fiscais do empregador.',
+  onde:'Defesa no processo administrativo do INSS; recurso ao CRPS; Justiça Federal.',efe:'Sem prova, o período não é computado. Exige atuação técnica cuidadosa.'},
+ trabalhista:{t:'Reflexos de reclamatória trabalhista (IDT, IREM-RECL-TRAB, PVIN-REC-PROCTRAB)',sig:'Vínculo ou remunerações reconhecidos em processo trabalhista e informados ao CNIS (GFIP código 650 ou eSocial S-2500).',
+  base:'Art. 55, § 3º, Lei 8.213/1991 (a sentença trabalhista vale como início de prova material quando fundada em provas do período) **.',doc:'Cópia integral do processo trabalhista, sentença ou acordo homologado, cálculos e comprovantes de recolhimento das contribuições.',
+  onde:'Requerimento no Meu INSS com os documentos do processo; empregador para envio do S-2500.',efe:'Reconhecidos, os valores integram a média e o período conta para tempo e carência.'},
+ especial:{t:'Atividade especial (IEAN)',sig:'O empregador informou exposição a agente nocivo; o tempo pode ser especial.',
+  base:'Arts. 57 e 58, Lei 8.213/1991 (PPP e LTCAT); conversão de especial em comum somente para períodos até 13/11/2019 (art. 25, § 2º, EC 103/2019).',
+  doc:'PPP, LTCAT, laudos, PPRA/PGR e PCMSO.',onde:'Requerimento de aposentadoria ou de averbação no Meu INSS; recurso ao CRPS; Justiça Federal.',efe:'Reconhecido, o período pode ser convertido em comum (até 13/11/2019) ou contar para aposentadoria especial.'},
+ simplificado:{t:'Plano simplificado ou MEI (IREC-LC123, IREC-MEI)',sig:'Recolhimentos de 11% ou 5% sobre o mínimo, que não contam para as regras de tempo de contribuição.',
+  base:'Art. 21, §§ 2º e 3º, Lei 8.212/1991.',doc:'Guias de recolhimento; para complementar, guia com a diferença de 9% ou 15% mais juros.',
+  onde:'Meu INSS ou SAL (Sistema de Acréscimos Legais) para emitir a guia de complementação **.',efe:'Com a complementação, as competências passam a valer para as regras de tempo de contribuição.'},
+ domestico:{t:'Empregado doméstico (PREC-PMIG-DOM, PREC-LC150-DOM)',sig:'Recolhimento sem vínculo doméstico correspondente ou recolhido em GPS após a obrigatoriedade do eSocial doméstico.',
+  base:'LC 150/2015 (eSocial doméstico e DAE); art. 29-A, § 2º, Lei 8.213/1991.',doc:'CTPS, contrato, recibos de salário, guias GPS/DAE.',onde:'Empregador doméstico (eSocial) e Meu INSS para acerto **.',efe:'Regularizado o vínculo, os recolhimentos passam a ser vinculados e computados.'},
+ idade:{t:'Atividade antes da idade mínima (PDT-NASC-FIL-INV, PREM-NASC)',sig:'Vínculo ou remuneração em idade inferior à permitida ou antes do nascimento (erro de cadastro ou trabalho infantil).',
+  base:'Art. 7º, XXXIII, CF; reconhecimento de trabalho infantil depende de prova e, em geral, de decisão judicial **.',doc:'Documentos de identidade, CTPS e prova do trabalho no período.',onde:'Meu INSS (acerto de dados cadastrais ou de vínculos) **; Justiça Federal.',efe:'Erro de cadastro corrigido libera o período; trabalho infantil exige análise específica.'},
+ cadastro:{t:'Dados cadastrais e NIT (PDIV-DADOS-GFIP, PNIT-*, PREC-OBITO, PREM-OBITO)',sig:'Divergências de nome, data de nascimento, NIT ou superposição de cadastros.',base:'Art. 29-A, § 2º, Lei 8.213/1991.',
+  doc:'Documento de identidade, CPF, certidão de nascimento ou casamento, cartão PIS/PASEP.',onde:'Meu INSS (atualização de cadastro) ** ou agência do INSS.',efe:'Corrigido o cadastro, os vínculos e recolhimentos vinculados ao NIT certo passam a ser considerados.'},
+ empregador:{t:'Dados do empregador (PEMP-CAD, PEMP-IDINV, PCEI-EQP-INV)',sig:'Identificação ou cadastro do empregador incompleto ou inválido.',base:'Art. 29-A, § 2º, Lei 8.213/1991.',
+  doc:'CTPS, CNPJ do empregador, contrato social, comprovantes do vínculo.',onde:'Meu INSS (acerto de vínculos) ** ; empregador (retificação de GFIP/eSocial).',efe:'Corrigido o empregador, o vínculo deixa de ficar pendente.'},
+ especialrural:{t:'Segurado especial (PSE-*, ASE-*, PREC-CSE, ISE-CVU)',sig:'Período rural ou de pesca pendente de ratificação, autodeclaração ou comprovação.',base:'Art. 38-B, Lei 8.213/1991 (autodeclaração e ratificação) **; art. 11, VII, Lei 8.213/1991.',
+  doc:'Autodeclaração do segurado especial, documentos rurais (ITR, notas de produtor, contratos de arrendamento, DAP/CAF).',onde:'Meu INSS e entidades conveniadas **.',efe:'Ratificado, o período passa a ASE-DEF e conta conforme as regras do segurado especial.'},
+ rpps:{t:'Vínculo com regime próprio (PRPPS)',sig:'Período vinculado a RPPS, que não conta no RGPS sem certidão.',base:'Art. 201, § 9º, CF; art. 94 e 96, Lei 8.213/1991 (contagem recíproca).',doc:'CTC emitida pelo ente do RPPS.',onde:'Órgão de pessoal do ente público e Meu INSS (averbação da CTC).',efe:'Averbada a CTC, o tempo conta no RGPS, vedada a contagem em dobro.'},
+ mandato:{t:'Mandato eletivo (PREC-COD1821, PVIN-MAND-ELETIVO-TOTAL)',sig:'Período de mandato eletivo de 1998 a 2004 cuja contribuição depende de opção e complementação.',base:'Anexo V da Portaria DIRBEN/INSS nº 990/2022 **.',doc:'Certidão do mandato e guias de recolhimento.',onde:'Meu INSS / agência.',efe:'Regularizado, o período passa a ser computado.'},
+ sobrep:{t:'Vínculos sobrepostos (concomitantes)',sig:'Dois ou mais vínculos no mesmo período. O tempo não é contado em dobro, mas os salários de contribuição podem ser somados, respeitado o teto.',
+  base:'Art. 32, Lei 8.213/1991 (redação da Lei 13.846/2019) **; art. 28, § 5º, Lei 8.212/1991 (teto).',doc:'Não há providência necessária se os dois vínculos forem verdadeiros; se um deles for erro de data, os documentos do vínculo.',
+  onde:'Meu INSS, apenas se houver erro de datas **.',efe:'Sem efeito sobre o tempo; pode elevar a média.'},
+ teto:{t:'Remuneração acima do teto',sig:'Valor informado superior ao limite máximo do salário de contribuição; para cálculo, considera-se o teto.',base:'Art. 28, § 5º, Lei 8.212/1991; art. 29, § 2º, Lei 8.213/1991.',
+  doc:'Nenhum, salvo se o valor estiver errado.',onde:'Não exige providência.',efe:'O sistema já limita ao teto no cálculo da média.'},
+ semregistro:{t:'Intervalos sem registro no CNIS',sig:'Períodos sem vínculo nem recolhimento. Podem corresponder a trabalho não declarado, atividade como contribuinte individual ou desemprego.',
+  base:'Art. 55, § 3º, Lei 8.213/1991 (prova do tempo); art. 45-A, Lei 8.212/1991 (indenização de período de contribuinte individual).',doc:'Para vínculo de emprego: CTPS, contracheques, FGTS. Para CI: prova da atividade (inscrição municipal, OAB, notas fiscais, contratos) e cálculo da indenização.',
+  onde:'Meu INSS (acerto de vínculos ou cálculo de indenização) **; reclamatória trabalhista para vínculo não registrado.',efe:'Indenizado ou comprovado, o período conta para tempo; recolhimento em atraso de CI não conta para carência (art. 27, II, Lei 8.213/1991).'},
+ info:{t:'Indicadores informativos (IREC-INDPEND, IREM-INDPEND e outros)',sig:'Avisam que há detalhamento ou pendência em competências ou remunerações; não são, por si, um problema.',base:'Anexo V da Portaria DIRBEN/INSS nº 990/2022.',
+  doc:'Extrato completo do CNIS com detalhamento das remunerações.',onde:'Meu INSS (extrato detalhado) ** para identificar a pendência específica.',efe:'Tratar conforme o indicador de pendência associado.'}};
+// Leitura dos indicadores no texto importado
+function indicadoresTexto(txt){const out=[];if(!txt)return out;let vinc='';
+ for(const ln0 of txt.split('\n')){const ln=ln0.trim();if(!ln)continue;
+  if(/\d{2}\/\d{2}\/\d{4}/.test(ln)&&!/^\d{2}\/\d{4}\b/.test(ln))vinc=ln.replace(/\s+/g,' ').slice(0,90);
+  const re=/\b([PIAN][A-Z0-9]{1,}(?:[-_][A-Z0-9]+)*)\b/g;let m;
+  while((m=re.exec(ln))){const raw=m[1];const k=INDN[normInd(raw)];
+   const desconhecido=!k&&raw.includes('-')&&/^[PIA]/.test(raw)&&raw.length>=5&&!/^(PIS|PASEP)/.test(raw);
+   if(!k&&!desconhecido)continue;
+   const ehVinc=/\d{2}\/\d{2}\/\d{4}/.test(ln)&&!/^\d{2}\/\d{4}\b/.test(ln);const antes=ln.slice(0,m.index);const cs=ehVinc?[]:[...antes.matchAll(/(?<![\/\d])(\d{2})\/(\d{4})(?![\/\d])/g)];const comp=cs.length?cs[cs.length-1][0]:'';
+   out.push({cod:k||raw,ok:!!k,comp,vinc,linha:ln.slice(0,120)});}}
+ return out;}
+function sobreposicoes(c){const vs=c.vinc.filter(v=>v.conta);const out=[];
+ for(let i=0;i<vs.length;i++)for(let j=i+1;j<vs.length;j++){const a=Math.max(+vs[i].ini,+vs[j].ini),b=Math.min(+vs[i].fim,+vs[j].fim);if(b>=a&&b-a>=27*864e5)out.push({a:vs[i],b:vs[j],ini:new Date(a),fim:new Date(b)});}
+ return out;}
+function inconsistencias(c){const L=[];const txt=$('#txt')?$('#txt').value:'';
+ for(const x of indicadoresTexto(txt)){const d=IND[x.cod];L.push({orig:'Indicador do CNIS',cod:x.cod,desc:d?d[0]:'Indicador não catalogado nesta ferramenta; consultar o Anexo V da Portaria DIRBEN/INSS nº 990/2022 **',grav:d?d[2]:'media',guia:d?d[1]:'info',vinc:x.vinc,comp:x.comp});}
+ for(const l of lacunas(c)){const g=/Vínculo sem|dentro do vínculo/.test(l.sit)?'semrem':/abaixo do salário/.test(l.ref)?'minimo':'semregistro';
+  L.push({orig:'Apuração',cod:g==='semrem'?'Sem remuneração':g==='minimo'?'Abaixo do mínimo':'Sem registro',desc:l.sit,grav:g==='semregistro'?'media':'alta',guia:g,vinc:l.ref,comp:l.per});}
+ for(const s of sobreposicoes(c))L.push({orig:'Apuração',cod:'Sobreposição',desc:`Vínculos concomitantes de ${fd(s.ini)} a ${fd(s.fim)}`,grav:'baixa',guia:'sobrep',vinc:esc(s.a.nome)+' × '+esc(s.b.nome),comp:''});
+ const ks=Object.keys(c.rem).map(Number);
+ const acima=ks.filter(k=>c.rem[k]>tetoEm(k)+0.01);for(const [a,b] of grupos(acima))L.push({orig:'Apuração',cod:'Acima do teto',desc:'Remuneração superior ao teto da época; o cálculo considera o teto',grav:'baixa',guia:'teto',vinc:'',comp:faixaK(a,b)});
+ const minK=kDe(new Date(Date.UTC(c.nasc.getUTCFullYear()+14,c.nasc.getUTCMonth(),c.nasc.getUTCDate())));
+ const cedo=ks.filter(k=>k<minK);if(cedo.length)L.push({orig:'Apuração',cod:'Idade mínima',desc:'Remuneração antes dos 14 anos de idade (verificar data de nascimento ou trabalho infantil)',grav:'alta',guia:'idade',vinc:'',comp:grupos(cedo).map(([a,b])=>faixaK(a,b)).join(', ')});
+ const ord={alta:0,media:1,baixa:2};return L.sort((a,b)=>ord[a.grav]-ord[b.grav]);}
+function htmlInconsist(c){const L=inconsistencias(c);const n={alta:0,media:0,baixa:0};L.forEach(x=>n[x.grav]++);
+ const txt=$('#txt')?$('#txt').value.trim():'';
+ let h=`<div class=kp>${[['Gravidade alta',n.alta],['Gravidade média',n.media],['Informativas',n.baixa],['Indicadores lidos do texto',L.filter(x=>x.orig==='Indicador do CNIS').length]].map(([a,b])=>`<div class=k><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
+ if(!txt)h+='<p class=mut>Nenhum texto de CNIS carregado: os indicadores (siglas) não puderam ser lidos. Importe o PDF ou cole o texto na aba Dados. Os apontamentos abaixo vêm apenas da apuração dos vínculos e remunerações.</p>';
+ if(!L.length)return h+'<p>Nenhuma inconsistência identificada.</p>';
+ return h+'<div class=sc><table><tr><th>Gravidade</th><th>Indicador / tipo</th><th>Descrição</th><th>Vínculo / referência</th><th>Competência / período</th><th>Como resolver</th></tr>'+L.map(x=>`<tr><td><span class="gv gv-${x.grav}">${GRAV[x.grav]}</span></td><td><b>${esc(x.cod)}</b><br><span class=mut>${x.orig}</span></td><td>${x.desc}</td><td>${esc(x.vinc||'—')}</td><td>${esc(x.comp||'—')}</td><td><button onclick="irGuia('${x.guia}')">Ver orientação</button></td></tr>`).join('')+'</table></div>';}
+function irGuia(g){tab(8);setTimeout(()=>{const el=document.getElementById('guia-'+g);if(el){el.scrollIntoView({behavior:'smooth'});el.classList.add('realce');setTimeout(()=>el.classList.remove('realce'),2000);}},50);}
+function rGlos(){const q=($('#glosQ').value||'').trim().toUpperCase();const pres=new Set(indicadoresTexto($('#txt').value).map(x=>x.cod));
+ const itens=[...Object.entries(IND).map(([k,v])=>({k,d:v[0],tipo:k[0]==='P'||k==='NDET'?'Pendência':k[0]==='I'?'Alerta':'Acerto',g:v[1]})),...TERMOS.map(([k,d])=>({k,d,tipo:'Termo'}))]
+  .filter(x=>!q||x.k.toUpperCase().includes(q)||x.d.toUpperCase().includes(q)).sort((a,b)=>(pres.has(b.k)-pres.has(a.k))||a.k.localeCompare(b.k));
+ $('#glosBox').innerHTML=`<p class=mut>${itens.length} item(ns). ${pres.size?`<b>${pres.size}</b> sigla(s) presentes no CNIS carregado aparecem primeiro, destacadas.`:'Nenhuma sigla do glossário foi encontrada no CNIS carregado.'}</p><div class=sc><table><tr><th>Sigla / termo</th><th>Tipo</th><th>Significado</th><th></th></tr>`+itens.map(x=>`<tr class="${pres.has(x.k)?'presente':''}"><td><b>${esc(x.k)}</b>${pres.has(x.k)?' <span class="gv gv-alta">no seu CNIS</span>':''}</td><td>${x.tipo}</td><td>${x.d}</td><td>${x.g&&GUIAS[x.g]?`<button onclick="irGuia('${x.g}')">Como resolver</button>`:''}</td></tr>`).join('')+'</table></div><p class=mut>Fonte das siglas: Anexo V (“Relação dos Indicadores Disponibilizados no CNIS”) da Portaria DIRBEN/INSS nº 990/2022, alterada pela Portaria DIRBEN/INSS nº 1.316/2025. A lista oficial é mais extensa; aqui constam as mais frequentes.</p>';}
+function rGuias(){const usados=new Set(inconsistencias(C()).map(x=>x.guia));
+ $('#guiaBox').innerHTML=Object.entries(GUIAS).sort((a,b)=>(usados.has(b[0])-usados.has(a[0]))).map(([k,g])=>`<div class="card guia" id="guia-${k}"><h3>${g.t}${usados.has(k)?' <span class="gv gv-alta">aplica-se ao CNIS carregado</span>':''}</h3>
+ <p><b>O que significa.</b> ${g.sig}</p><p><b>Base legal.</b> ${g.base}</p><p><b>Documentos.</b> ${g.doc}</p><p><b>Onde pedir.</b> ${g.onde}</p><p><b>Efeitos e prazos.</b> ${g.efe}</p></div>`).join('');}
 // ---------- Relatório ----------
 const REVISAO=[
  ['Art. 17 da EC 103/2019 (pedágio de 50%)','o benefício era calculado com coeficiente de 60% + 2% por ano; passou a ser a média de 100% dos salários multiplicada pelo fator previdenciário (art. 17, parágrafo único, EC 103/2019; art. 29, §§ 7º a 9º, Lei 8.213/1991), com expectativa de sobrevida da Tábua IBGE 2024 e acréscimo de 5 anos para a mulher.'],
@@ -590,11 +790,11 @@ function rRel(){const c=C(),S=baseS();const sim=simular(c,{cat:'ci20',base:S,ext
  const sw=htmlSweep();h+=`<h4>V.5 – Contribuinte individual 20%: base ótima</h4>`+sw.txt;
  h+=`<h3>VI – Imposto de renda</h3><table>${$('#irt').innerHTML}</table>`;
  h+=`<h3>VII – Revisão dos cálculos</h3><p>Na revisão do motor de cálculo foram corrigidos ou acrescentados os seguintes pontos:</p><table><tr><th>Ponto</th><th>Correção</th></tr>${REVISAO.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>`;
- h+=`<h3>VIII – Conclusão</h3>${conclusao(c,sim)}<p>As estimativas dependem da fidelidade das remunerações importadas, de lacunas sem registro no CNIS e das premissas de salário e inflação adotadas. Valores em R$ de hoje pressupõem teto e mínimo constantes em termos reais; os nominais aplicam a inflação projetada informada. Recolhimentos de 11% (CI e facultativo), de MEI e de facultativo baixa renda não computam tempo para as regras de tempo de contribuição, salvo complementação (art. 21, §3º, Lei 8.212/1991), mas computam para carência e para a aposentadoria por idade. O custo de contribuições em atraso desconsidera juros e multa (art. 45-A, Lei 8.212/1991). ** (tabelas de IRRF/redutor 2026 e tratamento do MEI) Documento de apoio, não substitui análise individual do advogado.</p><h3>Anexo – Metodologia e ressalvas</h3>${metodologia(c)}<p class=mut style="font-size:12px">** Ponto que depende de confirmação em fonte oficial (legislação, ato normativo ou publicação do órgão competente) antes de uso em parecer ou peça.</p>`;
+ h+=`<h3>VIII – Conclusão</h3>${conclusao(c,sim)}<p>As estimativas dependem da fidelidade das remunerações importadas, de lacunas sem registro no CNIS e das premissas de salário e inflação adotadas. Valores em R$ de hoje pressupõem teto e mínimo constantes em termos reais; os nominais aplicam a inflação projetada informada. Recolhimentos de 11% (CI e facultativo), de MEI e de facultativo baixa renda não computam tempo para as regras de tempo de contribuição, salvo complementação (art. 21, §3º, Lei 8.212/1991), mas computam para carência e para a aposentadoria por idade. O custo de contribuições em atraso desconsidera juros e multa (art. 45-A, Lei 8.212/1991). ** (tabelas de IRRF/redutor 2026 e tratamento do MEI) Documento de apoio, não substitui análise individual do advogado.</p><h3>Anexo I – Metodologia e ressalvas</h3>${metodologia(c)}<h3>Anexo II – Inconsistências do CNIS</h3>${htmlInconsist(c).replace(/<td><button[^<]*<\/button><\/td>/g,'<td>aba “Como resolver”</td>')}<p class=mut style="font-size:12px">** Ponto que depende de confirmação em fonte oficial (legislação, ato normativo ou publicação do órgão competente) antes de uso em parecer ou peça.</p>`;
  $('#relBox').innerHTML=h;}
 function copiar(){const el=$('#relBox');const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy');}catch(e){}if(!ok)throw new Error('Não foi possível copiar: selecione e copie manualmente.');$('#msgCop').textContent='Relatório copiado.';}
 function render(){const t=document.querySelector('nav#main button.on').dataset.t;lerPlan();
- if(t==='1')rDados();else if(t==='2')rApur();else if(t==='3'||t==='4'){rPlan();rIR();}else if(t==='5'){rApur();rPlan();rIR();rRel();}}
+ if(t==='1')rDados();else if(t==='2')rApur();else if(t==='6')$('#incBox').innerHTML=htmlInconsist(C());else if(t==='7')rGlos();else if(t==='8')rGuias();else if(t==='3'||t==='4'){rPlan();rIR();}else if(t==='5'){rApur();rPlan();rIR();rRel();}}
 
 // ---------- atualização da ferramenta ----------
 // Compara a versão embutida com a publicada; se houver nova, guarda o estado só neste navegador (sessionStorage),
