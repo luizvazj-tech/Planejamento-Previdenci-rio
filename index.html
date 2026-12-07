@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#1d2733;--mut:#667;--ac:#1f4e79;--card:#fff;--bd:#d9dee5}
+@media(prefers-color-scheme:dark){:root{--bg:#14181d;--fg:#e6e9ed;--mut:#9aa4b0;--ac:#6aa9e0;--card:#1c222a;--bd:#2f3844}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:16px 20px;border-bottom:1px solid var(--bd);background:var(--card)}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mut);font-size:13px}
+nav{display:flex;gap:4px;padding:8px 16px;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--bd)}nav button{border:1px solid var(--bd);background:var(--bg);color:var(--fg);padding:8px 14px;border-radius:6px;cursor:pointer;font:inherit}nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{max-width:1100px;margin:0 auto;padding:16px}.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 4px}label{display:inline-block;margin:4px 12px 4px 0;font-size:13px;color:var(--mut)}
+input,select,textarea{font:inherit;padding:6px;border:1px solid var(--bd);border-radius:5px;background:var(--bg);color:var(--fg)}textarea{width:100%;height:110px;font-size:12px}
+button.p{background:var(--ac);color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;font:inherit}button.p:hover{opacity:.9}td button{cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--bg);font-weight:600}td input:not([type=checkbox]){width:100%}
+.mut{color:var(--mut)}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.k{border:1px solid var(--bd);border-radius:8px;padding:10px;background:var(--bg)}.k span{display:block;font-size:12px;color:var(--mut)}.k b{font-size:18px}
+.sc{overflow-x:auto}.warn{border-left:4px solid #c98a00;padding:6px 10px;background:rgba(201,138,0,.1);font-size:13px;margin:8px 0}
+#relBox{font-family:Georgia,serif;line-height:1.6}#relBox table{font-family:system-ui}
+</style></head><body>
+<header><h1>Apuração e Planejamento Previdenciário a partir do CNIS</h1><p>Cálculo executado inteiramente neste navegador: nenhum dado do CNIS é enviado a servidor. Valores em R$ de hoje (dez/2026), com parâmetros de 2026.</p></header>
+<nav><button data-t=1 class=on onclick="tab(1)">1. Dados / CNIS</button><button data-t=2 onclick="tab(2)">2. Apuração</button><button data-t=3 onclick="tab(3)">3. Planejamento</button><button data-t=4 onclick="tab(4)">4. Imposto de renda</button><button data-t=5 onclick="tab(5)">5. Relatório</button></nav>
+<main>
+<section class=tab id=t1>
+<div class=card><h2>Segurado</h2><label>Sexo <select id=sexo onchange="st.sexo=this.value">  <option value=M>Masculino</option><option value=F>Feminino</option></select></label><label>Nascimento <input type=date id=nasc onchange="setNasc(this.value)"></label></div>
+<div class=card><h2>Importar CNIS</h2><p class=mut>Cole o texto do CNIS (Meu INSS ou PDF). São lidas as competências com remuneração (tabelas por ano com JAN…DEZ, ou linhas MM/AAAA seguidas do valor) e pares de datas de início e fim dos vínculos. Confira sempre o resultado.</p><textarea id=txt placeholder="Cole aqui o CNIS"></textarea><p><button class=p onclick="lerTexto()">Ler texto</button> <span id=msgLer class=mut></span></p>
+<p id=remInfo class=mut></p><label>Preencher competências sem valor, dentro dos vínculos, com R$ <input id=fillv type=number step=0.01 style="width:110px"></label><button class=p onclick="preencher()">Preencher (estimativa)</button> <button onclick="limparRem()">Limpar remunerações</button>
+<div class=warn>Vínculos sem remuneração listada não entram na média nem na carência (apenas no tempo). Valores abaixo do salário mínimo não contam para carência sem complementação (art. 195, §14, CF).</div></div>
+<div class=card><h2>Vínculos</h2><div class=sc><table><thead><tr><th>Empregador / origem</th><th>Início</th><th>Fim</th><th>Conta tempo</th><th>Conta p/ tempo de contribuição*</th><th></th></tr></thead><tbody id=vbody></tbody></table></div><p><button class=p onclick="addV()">+ Adicionar vínculo</button></p><p class=mut>* Desmarque para períodos de CI 11% ou MEI não complementados.</p></div>
+<div class=card><h2>Salvar / carregar (JSON, apenas no seu aparelho)</h2><textarea id=json></textarea><p><button class=p onclick="expJSON()">Gerar JSON</button> <button onclick="impJSON()">Carregar JSON</button></p></div>
+</section>
+<section class=tab id=t2 hidden><div class=card><h2>Apuração</h2><div class=kp id=kpis></div></div>
+<div class=card><label>Salário de contribuição futuro (R$ de hoje, entre mínimo e teto) <input id=S type=number step=0.01 onchange="st.S=parseFloat(this.value);render()"></label>
+<div class=sc><table id=rotas></table></div><p class=mut>Premissas: contribuições contínuas a partir de hoje sobre o valor acima; teto, mínimo e salário constantes em termos reais; art. 19 (regra permanente) não considerado por exigir filiação posterior à EC 103.</p></div>
+<div class=card><h2>Histórico de remunerações corrigidas (INPC) e teto atual</h2><div id=chHist></div></div></section>
+<section class=tab id=t3 hidden><div class=card><h2>Premissas do planejamento</h2><label>Rendimento bruto mensal (R$) <input id=R type=number value=8000 step=100 onchange="render()"></label><label>Atividade (MEI) <select id=ativ onchange="render()"><option value=servicos>Serviços</option><option value=comercio>Comércio/indústria</option><option value=misto>Misto</option></select></label><label>Dependentes <input id=dep type=number value=0 min=0 style="width:60px" onchange="render()"></label><label>Despesas dedutíveis / livro-caixa (R$/mês) <input id=desp type=number value=0 style="width:100px" onchange="render()"></label><label>Expectativa de vida (anos) <input id=sob type=number value=80 style="width:60px" onchange="render()"></label><label><input type=checkbox id=contab onchange="render()"> MEI com contabilidade completa (isenção integral do lucro)</label></div>
+<div class=card><h2>Cenários</h2><div class=sc><table id=cen></table></div><p class=mut>* Ganho líquido vitalício: benefícios (13/ano) até a expectativa informada menos contribuições futuras (R$ de hoje, sem desconto a valor presente).</p></div>
+<div class=card><h2>Contribuinte individual 20%: quanto contribuir?</h2><div id=sweepTxt></div><div id=chB></div><div id=chG></div></div></section>
+<section class=tab id=t4 hidden><div class=card><h2>Imposto de renda por categoria (mensal)</h2><div class=sc><table id=irt></table></div><div class=warn>Tabela mensal progressiva 2026 e redutor da Lei 15.270/2025 aplicados ao rendimento bruto; desconto simplificado de R$ 607,20 usado quando mais favorável. MEI: parcela isenta pela presunção de 8%/16%/32% da receita [VERIFICAR FONTE OFICIAL]. Empregado: considera apenas INSS na dedução.</div></div></section>
+<section class=tab id=t5 hidden><div class=card><p><button class=p onclick="copiar()">Copiar relatório</button> <span id=msgCop class=mut></span></p><div id=relBox></div></div></section>
+</main>
+<script>
+// Séries de referência (valores públicos). INPC: variação mensal % de 07/1994 a 10/2026 (BCB SGS 188).
+const INPC_START=[1994,7];
+const INPC=[
+7.75,1.85,1.40,2.82,2.96,1.70,1.44,1.01,1.62,2.49,2.10,2.18,2.46,1.02,1.17,1.40,1.51,1.65,1.46,0.71,0.29,0.93,1.28,1.33,1.20,0.50,0.02,0.38,0.34,0.33,0.81,0.45,0.68,0.60,0.11,0.35,0.18,-0.03,0.10,0.29,0.15,0.57,0.85,0.54,0.49,0.45,0.72,0.15,-0.28,-0.49,-0.31,0.11,-0.18,0.42,0.65,1.29,1.28,0.47,0.05,0.07,0.74,0.55,0.39,0.96,0.94,0.74,0.61,0.05,0.13,0.09,-0.05,0.30,1.39,1.21,0.43,0.16,0.29,0.55,0.77,0.49,0.48,0.84,0.57,0.60,1.11,0.79,0.44,0.94,1.29,0.74,1.07,0.31,0.62,0.68,0.09,0.61,1.15,0.86,0.83,1.57,3.39,2.70,2.47,1.46,1.37,1.38,0.99,-0.06,0.04,0.18,0.82,0.39,0.37,0.54,0.83,0.39,0.57,0.41,0.40,0.50,0.73,0.50,0.17,0.17,0.44,0.86,0.57,0.44,0.73,0.91,
+0.70,-0.11,0.03,0.00,0.15,0.58,0.54,0.40,0.38,0.23,0.27,0.12,0.13,-0.07,0.11,-0.02,0.16,0.43,0.42,0.62,0.49,0.42,0.44,0.26,0.26,0.31,0.32,0.59,0.25,0.30,0.43,0.97,0.69,0.48,0.51,0.64,0.96,0.91,0.58,0.21,0.15,0.50,0.38,0.29,0.64,0.31,0.20,0.55,0.60,0.42,0.23,0.08,0.16,0.24,0.37,0.24,0.88,0.70,0.71,0.73,0.43,-0.11,-0.07,-0.07,0.54,0.92,1.03,0.60,0.94,0.54,0.66,0.72,0.57,0.22,0.00,0.42,0.45,0.32,0.57,0.51,0.51,0.39,0.18,0.64,0.55,0.26,0.43,0.45,0.63,0.71,0.54,0.74,0.92,0.52,0.60,0.59,0.35,0.28,-0.13,0.16,0.27,0.61,0.54,0.72,0.63,0.64,0.82,0.78,0.60,0.26,0.13,0.18,0.49,0.38,0.53,0.62,1.48,1.16,1.51,0.71,0.99,0.77,0.58,0.25,0.51,0.77,1.11,0.90,1.51,0.95,
+0.44,0.64,0.98,0.47,0.64,0.31,0.08,0.17,0.07,0.14,0.42,0.24,0.32,0.08,0.36,-0.30,0.17,-0.03,-0.02,0.37,0.18,0.26,0.23,0.18,0.07,0.21,0.43,1.43,0.25,0.00,0.30,0.40,-0.25,0.14,0.36,0.54,0.77,0.60,0.15,0.01,0.10,0.12,-0.05,0.04,0.54,1.22,0.19,0.17,0.18,-0.23,-0.25,0.30,0.44,0.36,0.87,0.89,0.95,1.46,0.27,0.82,0.86,0.38,0.96,0.60,1.02,0.88,1.20,1.16,0.84,0.73,0.67,1.00,1.71,1.04,0.45,0.62,-0.60,-0.31,-0.32,0.47,0.38,0.69,0.46,0.77,0.64,0.53,0.36,-0.10,-0.09,0.20,0.11,0.12,0.10,0.55,0.57,0.81,0.19,0.37,0.46,0.25,0.26,-0.14,0.48,0.61,0.33,0.48,0.00,1.48,0.51,0.48,0.35,0.23,0.21,-0.21,0.52,0.03,0.03,0.21,0.39,0.56,0.91,0.81,0.65,0.14,-0.01,-0.32,0.82,0.22];
+// Teto do RGPS: [ano, mês, valor] vigência a partir de.
+const TETO=[[1994,3,582.86],[1995,5,832.66],[1996,5,957.56],[1997,6,1031.87],[1998,6,1081.50],[1998,12,1200],[1999,6,1255.32],[2000,6,1328.25],[2001,6,1430],[2002,6,1561.56],[2003,6,1869.34],[2004,1,2400],[2004,5,2508.72],[2005,5,2668.15],[2006,4,2801.56],[2007,4,2894.28],[2008,3,3038.99],[2009,2,3218.90],[2010,1,3467.40],[2011,1,3691.74],[2012,1,3916.20],[2013,1,4159],[2014,1,4390.24],[2015,1,4663.75],[2016,1,5189.82],[2017,1,5531.31],[2018,1,5645.80],[2019,1,5839.45],[2020,1,6101.06],[2021,1,6433.57],[2022,1,7087.22],[2023,1,7507.49],[2024,1,7786.02],[2025,1,8157.41],[2026,1,8475.55]];
+// Salário mínimo: [ano, mês, valor]
+const MIN=[[1994,7,64.79],[1994,9,70],[1995,5,100],[1996,5,112],[1997,5,120],[1998,5,130],[1999,5,136],[2000,4,151],[2001,4,180],[2002,4,200],[2003,4,240],[2004,5,260],[2005,5,300],[2006,4,350],[2007,4,380],[2008,3,415],[2009,2,465],[2010,1,510],[2011,1,540],[2011,3,545],[2012,1,622],[2013,1,678],[2014,1,724],[2015,1,788],[2016,1,880],[2017,1,937],[2018,1,954],[2019,1,998],[2020,1,1039],[2020,2,1045],[2021,1,1100],[2022,1,1212],[2023,1,1302],[2023,5,1320],[2024,1,1412],[2025,1,1518],[2026,1,1621]];
+
+
+// ===== Motor de cálculo previdenciário (EC 103/2019) — todos os valores em R$ de hoje =====
+const HOJE=new Date(Date.UTC(2026,11,7));
+const EC=new Date(Date.UTC(2019,10,13));
+const P={minimo:1621.00,teto:8475.55,dep:189.59,simpl:607.20,sobrevida:80,
+ faixasINSS:[[1621.00,.075],[2902.84,.09],[4354.27,.12],[8475.55,.14]],
+ tabelaIR:[[2428.80,0,0],[2826.65,.075,182.16],[3751.05,.15,394.16],[4664.68,.225,675.49],[Infinity,.275,908.73]],
+ das:{comercio:82.05,servicos:86.05,misto:87.05},meiLimiteMensal:6750};
+const D=(y,m,d)=>new Date(Date.UTC(y,m-1,d));
+const dias=(a,b)=>Math.round((b-a)/864e5);
+const key=(y,m)=>y*12+(m-1);
+const lastINPCkey=key(INPC_START[0],INPC_START[1])+INPC.length-1;
+const cum=[1];for(let i=0;i<INPC.length;i++)cum.push(cum[i]*(1+INPC[i]/100));
+function fatorINPC(k){const i=k-key(INPC_START[0],INPC_START[1]);if(i<-1||i+1>=INPC.length)return 1;return cum[INPC.length]/cum[Math.max(0,i+1)];}
+function step(arr,y,m){let v=arr[0][2];for(const [a,b,c] of arr){if(key(a,b)<=key(y,m))v=c;else break;}return v;}
+const tetoEm=k=>step(TETO,Math.floor(k/12),k%12+1);
+const minEm=k=>step(MIN,Math.floor(k/12),k%12+1);
+const parseBR=s=>parseFloat(String(s).replace(/\./g,'').replace(',','.'));
+const MES={JAN:1,FEV:2,MAR:3,ABR:4,MAI:5,JUN:6,JUL:7,AGO:8,SET:9,OUT:10,NOV:11,DEZ:12};
+function parseData(s){const m=/(\d{2})\/(\d{2})\/(\d{4})/.exec(s);return m?D(+m[3],+m[2],+m[1]):null;}
+// ---- Leitura do texto do CNIS (Meu INSS, PDF ou colagem livre) ----
+function parseCNIS(texto){
+ const t=texto.replace(/[\t\r]+/g,' ').replace(/ /g,' ');
+ const rem={};let ano=null;
+ const re=/(?<![\/\d])((?:19|20)\d{2})(?![\/\d,.])|\b(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)\b[\s\S]{0,12}?R?\$?\s*([\d.]+,\d{2})|(?<![\/\d])(\d{2})\/((?:19|20)\d{2})\b[\s\S]{0,15}?R?\$?\s*([\d.]+,\d{2})/gi;
+ let m;while((m=re.exec(t))){
+  if(m[1]){ano=+m[1];continue;}
+  let k,v;
+  if(m[2]&&ano){k=key(ano,MES[m[2].toUpperCase()]);v=parseBR(m[3]);}
+  else if(m[4]){k=key(+m[5],+m[4]);v=parseBR(m[6]);}
+  else continue;
+  if(v>0&&v<1e6)rem[k]=(rem[k]||0)+v;}
+ const vinc=[];const rd=/(\d{2}\/\d{2}\/\d{4})(?:[^\d\/]{0,40}?(\d{2}\/\d{2}\/\d{4}))?/g;
+ const linhas=t.split('\n');
+ for(const ln of linhas){const ds=[...ln.matchAll(/\d{2}\/\d{2}\/\d{4}/g)].map(x=>x[0]);
+  if(ds.length>=2){const a=parseData(ds[0]),b=parseData(ds[1]);if(a&&b&&b>=a&&a.getUTCFullYear()>1950)vinc.push({nome:'Vínculo '+(vinc.length+1),ini:a,fim:b,conta:true,tc:true});}}
+ return {rem,vinc};
+}
+// ---- Tempo (união dos intervalos) ----
+function intervalos(vinc,filtroTC){
+ const iv=vinc.filter(v=>v.conta&&(!filtroTC||v.tc!==false)).map(v=>[+v.ini,+v.fim]).sort((a,b)=>a[0]-b[0]);
+ const out=[];for(const x of iv){const l=out[out.length-1];if(l&&x[0]<=l[1]+864e5)l[1]=Math.max(l[1],x[1]);else out.push([...x]);}
+ return out;}
+function tempoDias(vinc,ate,filtroTC){let s=0;for(const [a,b] of intervalos(vinc,filtroTC)){const f=Math.min(b,+ate);if(f>=a)s+=Math.round((f-a)/864e5)+1;}return s;}
+function ymd(dias){const a=Math.floor(dias/365),r=dias%365,m=Math.floor(r/30),d=r%30;return `${a}a ${m}m ${d}d`;}
+// ---- Média salarial (art. 26 EC 103: 100% das competências desde 07/1994) ----
+function mediaPassada(rem){
+ let soma=0,n=0;const k0=key(1994,7),itens=[];
+ for(const ks of Object.keys(rem)){const k=+ks;if(k<k0||k>lastINPCkey+1)continue;
+  const v=Math.min(rem[k],tetoEm(k));const f=fatorINPC(k);soma+=v*f;n++;itens.push({k,v,f,c:v*f});}
+ return {soma,n,media:n?soma/n:0,itens};}
+function carencia(rem){let n=0;for(const ks of Object.keys(rem)){const k=+ks;if(rem[k]>=minEm(k)-0.005)n++;}return n;}
+// ---- Regras ----
+const REGRAS=(sexo)=>{const h=sexo==='M';return{
+ tempo:h?35:30,idade18:h?65:62,excede:h?20:15,
+ pontos:y=>Math.min(h?105:100,(h?96:86)+(y-2019)),
+ idade16:y=>Math.min(h?65:62,(h?61:56)+0.5*(y-2019)),
+ tempoPed:h?33:28,idade20:h?60:57};};
+const coefPct=(anosCompletos,sexo)=>60+2*Math.max(0,anosCompletos-REGRAS(sexo).excede);
+function idadeAnos(nasc,d){return dias(nasc,d)/365.25;}
+// Primeira data de cumprimento de cada regra, contribuindo continuamente a partir de HOJE.
+function rotas(c){
+ const R=REGRAS(c.sexo);const t0=tempoDias(c.vinc,HOJE,true),tEC=tempoDias(c.vinc,EC,true);
+ const car0=carencia(c.rem),res={};const T=R.tempo*365;
+ const sobe=c.contribui&&c.tcFuturo;const MAX=365*35;
+ const def={
+  art15:{nome:'Art. 15 EC 103 (pontos)',ok:(d,tt,age,y)=>tt>=T&&age+tt/365>=R.pontos(y)},
+  art16:{nome:'Art. 16 EC 103 (idade progressiva)',ok:(d,tt,age,y)=>tt>=T&&age>=R.idade16(y)},
+  art17:{nome:'Art. 17 EC 103 (pedágio 50%)',ok:(d,tt)=>tEC>=R.tempoPed*365&&tt>=T+0.5*(T-tEC)},
+  art20:{nome:'Art. 20 EC 103 (idade + pedágio 100%)',ok:(d,tt,age)=>age>=R.idade20&&tt>=T&&tt>=T+(T-tEC)},
+  art18:{nome:'Art. 18 EC 103 (idade 65/62 + 15 anos)',ok:(d,tt,age,y,car)=>age>=R.idade18&&car>=180}};
+ for(const [id,r] of Object.entries(def)){res[id]={nome:r.nome,data:null};
+  for(let o=0;o<=MAX;o++){const d=new Date(+HOJE+o*864e5);
+   const tt=t0+(sobe?o:0);const car=car0+(c.contribui?Math.floor(o/30.4375):0);
+   if(r.ok(d,tt,idadeAnos(c.nasc,d),d.getUTCFullYear(),car)){res[id].data=d;res[id].tempo=tt;res[id].off=o;break;}}}
+ return {t0,tEC,car0,rotas:res};}
+// Valor da aposentadoria numa data (R$ de hoje); S = salário de contribuição futuro constante (real)
+function beneficio(c,id,d,tt,S,off){
+ const pas=mediaPassada(c.rem);const nF=c.contribui?Math.floor(off/30.4375)+1:0;
+ const Sc=Math.min(Math.max(S,P.minimo),P.teto);
+ const N=pas.n+nF;const media=N?(pas.soma+nF*Sc)/N:0;
+ const anos=Math.floor(tt/365);
+ const coef=id==='art20'?100:coefPct(anos,c.sexo);
+ let v=media*coef/100;v=Math.min(Math.max(v,P.minimo),P.teto);
+ return {media,coef,valor:v,nF};}
+// ---- Tributos ----
+function inssEmpregado(sal){let ac=0,prev=0;for(const [lim,al] of P.faixasINSS){const b=Math.min(sal,lim)-prev;if(b>0)ac+=b*al;prev=lim;if(sal<=lim)break;}return ac;}
+function irrfMensal(rendBruto,deducoes,nDep=0,opts={}){
+ const ded=Math.max(deducoes+nDep*P.dep,opts.semSimpl?0:P.simpl);
+ const base=Math.max(0,rendBruto-ded);let imp=0;
+ for(const [lim,al,pd] of P.tabelaIR){if(base<=lim){imp=Math.max(0,base*al-pd);break;}}
+ let red=0;
+ if(rendBruto<=5000)red=Math.min(imp,312.89);
+ else if(rendBruto<=7350)red=Math.min(imp,Math.max(0,978.62-0.133145*rendBruto));
+ return {base,antes:imp,reducao:red,ir:Math.max(0,imp-red),ded};}
+function cenarioTributo(tipo,R,b,o={}){
+ const dep=o.dep||0,lc=o.despesas||0;
+ if(tipo==='emp'){const inss=inssEmpregado(R);const t=irrfMensal(R,inss,dep);return {inss,ir:t.ir,liquido:R-inss-t.ir,inf:t,das:0};}
+ if(tipo==='ci20'){const inss=0.20*b;const t=irrfMensal(Math.max(0,R-lc),inss,dep);return {inss,ir:t.ir,liquido:R-lc-inss-t.ir,inf:t,das:0};}
+ if(tipo==='ci11'){const inss=0.11*P.minimo;const t=irrfMensal(Math.max(0,R-lc),inss,dep);return {inss,ir:t.ir,liquido:R-lc-inss-t.ir,inf:t,das:0};}
+ if(tipo==='mei'){const das=P.das[o.atividade||'servicos'];const pres={comercio:.08,servicos:.32,misto:.16}[o.atividade||'servicos'];
+  const lucro=Math.max(0,R-lc-das);const isento=Math.min(lucro,R*pres);const trib=lucro-isento;
+  const t=o.contabilidade?{ir:0}:irrfMensal(trib,0,dep,{semSimpl:true});
+  return {inss:0.05*P.minimo,ir:t.ir,liquido:R-lc-das-t.ir,das,isento,trib,inf:t};}
+ return {inss:0,ir:0,liquido:R};}
+// ---- Planejamento ----
+function planejar(c,tipo,R,o={}){
+ // tipo: emp | ci20 | ci11 | mei | parar ; R = rendimento bruto mensal; b = base de contribuição (CI 20%)
+ const b=Math.min(Math.max(o.base||R,P.minimo),P.teto);
+ const S=tipo==='emp'?Math.min(R,P.teto):tipo==='ci20'?b:tipo==='parar'?0:P.minimo;
+ const cc={...c,contribui:tipo!=='parar',tcFuturo:tipo==='emp'||tipo==='ci20'};
+ const rt=rotas(cc);let melhor=null;const linhas=[];
+ for(const [id,r] of Object.entries(rt.rotas)){if(!r.data)continue;
+  const bf=beneficio(cc,id,r.data,r.tempo,S,r.off);
+  const idade=idadeAnos(c.nasc,r.data);
+  linhas.push({id,nome:r.nome,data:r.data,off:r.off,idade,...bf});}
+ linhas.sort((a,b)=>a.data-b.data);melhor=linhas[0]||null;
+ const trib=tipo==='parar'?{inss:0,ir:0,liquido:R}:cenarioTributo(tipo,R,b,o);
+ let ganho=null;
+ if(melhor){const anos=Math.max(0,(P.sobrevida-melhor.idade));
+  const custo=trib.inss*(melhor.nF);
+  const rec=melhor.valor*13*anos;ganho={anos,custoTotal:custo,recebido:rec,liquido:rec-custo,razao:custo>0?rec/custo:null};}
+ return {tipo,R,b,S,trib,linhas,melhor,ganho,t0:rt.t0,car0:rt.car0};}
+function varredura(c,R,passos=25,o={}){
+ const out=[];for(let i=0;i<passos;i++){const b=P.minimo+(P.teto-P.minimo)*i/(passos-1);
+  const p=planejar(c,'ci20',R,{...o,base:b});out.push(p);}return out;}
+
+
+const $=s=>document.querySelector(s);
+const brl=v=>v==null||isNaN(v)?'—':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fd=d=>d?d.toISOString().slice(0,10).split('-').reverse().join('/'):'—';
+const iso=d=>d?d.toISOString().slice(0,10):'';
+const st={sexo:'M',nasc:D(1973,9,25),vinc:[],rem:{},R:8000,ativ:'servicos',dep:0,desp:0,S:null,sobrevida:80,contab:false};
+function C(){return {sexo:st.sexo,nasc:st.nasc,vinc:st.vinc,rem:st.rem,contribui:true,tcFuturo:true};}
+function mesesStr(k){return String(k%12+1).padStart(2,'0')+'/'+Math.floor(k/12);}
+function tab(n){document.querySelectorAll('.tab').forEach(e=>e.hidden=e.id!=='t'+n);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==n));render();}
+function setNasc(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(m)st.nasc=D(+m[1],+m[2],+m[3]);}
+// ---------- Dados ----------
+function lerTexto(){const r=parseCNIS($('#txt').value);const nk=Object.keys(r.rem).length;
+ for(const k in r.rem){st.rem[k]=Math.min(r.rem[k],1e6);}
+ if(r.vinc.length&&confirm(r.vinc.length+' vínculo(s) detectado(s). Substituir a lista atual?'))st.vinc=r.vinc;
+ $('#msgLer').textContent=nk+' competência(s) com remuneração lidas. Confira as datas dos vínculos.';render();}
+function addV(){st.vinc.push({nome:'Novo vínculo',ini:D(2026,1,1),fim:HOJE,conta:true,tc:true});render();}
+function delV(i){st.vinc.splice(i,1);render();}
+function editV(i,f,v){const x=st.vinc[i];if(f==='nome')x.nome=v;else if(f==='conta'||f==='tc')x[f]=v;else{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(m)x[f]=D(+m[1],+m[2],+m[3]);}calc();}
+function preencher(){const val=parseFloat($('#fillv').value);if(!(val>0))return;let n=0;
+ for(const [a,b] of intervalos(st.vinc,false)){let k=key(new Date(a).getUTCFullYear(),new Date(a).getUTCMonth()+1);const kf=key(new Date(b).getUTCFullYear(),new Date(b).getUTCMonth()+1);
+  for(;k<=kf;k++)if(st.rem[k]==null&&k>=key(1994,7)){st.rem[k]=val;n++;}}
+ $('#msgLer').textContent=n+' competência(s) sem valor preenchidas com '+brl(val)+' (ESTIMATIVA — substitua pelos valores do CNIS).';render();}
+function limparRem(){st.rem={};render();}
+function expJSON(){$('#json').value=JSON.stringify({sexo:st.sexo,nasc:iso(st.nasc),vinc:st.vinc.map(v=>({nome:v.nome,ini:iso(v.ini),fim:iso(v.fim),conta:v.conta,tc:v.tc})),rem:st.rem});}
+function impJSON(){try{const o=JSON.parse($('#json').value);st.sexo=o.sexo;st.nasc=parseISO(o.nasc);st.vinc=o.vinc.map(v=>({...v,ini:parseISO(v.ini),fim:parseISO(v.fim)}));st.rem=o.rem;render();}catch(e){alert('JSON inválido');}}
+function parseISO(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);return D(+m[1],+m[2],+m[3]);}
+function rDados(){
+ $('#sexo').value=st.sexo;$('#nasc').value=iso(st.nasc);
+ $('#vbody').innerHTML=st.vinc.map((v,i)=>`<tr><td><input value="${v.nome.replace(/"/g,'&quot;')}" onchange="editV(${i},'nome',this.value)"></td><td><input type=date value="${iso(v.ini)}" onchange="editV(${i},'ini',this.value)"></td><td><input type=date value="${iso(v.fim)}" onchange="editV(${i},'fim',this.value)"></td><td><input type=checkbox ${v.conta?'checked':''} onchange="editV(${i},'conta',this.checked)"></td><td><input type=checkbox ${v.tc!==false?'checked':''} onchange="editV(${i},'tc',this.checked)"></td><td><button onclick="delV(${i})">×</button></td></tr>`).join('')||'<tr><td colspan=6 class=mut>Nenhum vínculo. Cole o CNIS ou adicione manualmente.</td></tr>';
+ const ks=Object.keys(st.rem).map(Number).sort((a,b)=>a-b);
+ $('#remInfo').textContent=ks.length?`${ks.length} competências com remuneração (${mesesStr(ks[0])} a ${mesesStr(ks[ks.length-1])}).`:'Nenhuma remuneração carregada: a média salarial não pode ser calculada.';}
+// ---------- cálculo ----------
+function baseS(){if(st.S>0)return st.S;const ks=Object.keys(st.rem).map(Number).sort((a,b)=>b-a);return ks.length?Math.min(st.rem[ks[0]],P.teto):P.minimo;}
+function calc(){}
+// ---------- Apuração ----------
+function rApur(){const c=C();const rt=rotas(c);const pas=mediaPassada(st.rem);const S=baseS();
+ $('#S').value=S.toFixed(2);
+ const idade=idadeAnos(st.nasc,HOJE);
+ $('#kpis').innerHTML=[['Idade hoje',idade.toFixed(1)+' anos'],['Tempo de contribuição',ymd(rt.t0)],['Tempo até 13/11/2019',ymd(rt.tEC)],['Carência (competências ≥ mínimo)',rt.car0+' / 180'],['Média salarial (R$ de hoje)',pas.n?brl(pas.media):'sem remunerações'],['Competências na média',pas.n]].map(([a,b])=>`<div class=k><span>${a}</span><b>${b}</b></div>`).join('');
+ let h='<tr><th>Regra</th><th>Data</th><th>Idade</th><th>Tempo</th><th>Coef.</th><th>Média c/ novas contribuições</th><th>Aposentadoria</th></tr>';
+ for(const [id,r] of Object.entries(rt.rotas)){if(!r.data){h+=`<tr><td>${r.nome}</td><td colspan=6 class=mut>não alcançável / não se aplica</td></tr>`;continue;}
+  const b=beneficio(c,id,r.data,r.tempo,S,r.off);
+  h+=`<tr><td>${r.nome}</td><td>${fd(r.data)}</td><td>${idadeAnos(st.nasc,r.data).toFixed(1)}</td><td>${ymd(r.tempo)}</td><td>${b.coef}%</td><td>${pas.n?brl(b.media):'—'}</td><td><b>${pas.n?brl(b.valor):'—'}</b></td></tr>`;}
+ $('#rotas').innerHTML=h;
+ const itens=pas.itens.sort((a,b)=>a.k-b.k);
+ $('#chHist').innerHTML=itens.length?linhas([{n:'Remuneração corrigida (INPC)',c:'#1f6f8b',p:itens.map(i=>[i.k/12,i.c])},{n:'Teto de hoje',c:'#b23a48',p:[[itens[0].k/12,P.teto],[itens[itens.length-1].k/12,P.teto]]}],'ano','R$ de hoje'):'';}
+// ---------- gráficos SVG ----------
+function linhas(series,xl,yl,fx=x=>x.toFixed(0),W=720,H=300){
+ const m={l:64,r:16,t:16,b:40};let xs=[],ys=[];series.forEach(s=>s.p.forEach(p=>{xs.push(p[0]);ys.push(p[1]);}));
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(0,...ys),y1=Math.max(...ys)*1.05||1;
+ const X=x=>m.l+(x-x0)/(x1-x0||1)*(W-m.l-m.r),Y=y=>H-m.b-(y-y0)/(y1-y0||1)*(H-m.t-m.b);
+ let g='';for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4;g+=`<line x1=${m.l} x2=${W-m.r} y1=${Y(v)} y2=${Y(v)} stroke="#ddd"/><text x=${m.l-6} y=${Y(v)+4} text-anchor=end font-size=11>${Math.round(v).toLocaleString('pt-BR')}</text>`;}
+ for(let i=0;i<=5;i++){const v=x0+(x1-x0)*i/5;g+=`<text x=${X(v)} y=${H-m.b+16} text-anchor=middle font-size=11>${fx(v)}</text>`;}
+ const pa=series.map(s=>`<polyline fill=none stroke="${s.c}" stroke-width=2 points="${s.p.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`).join('');
+ const lg=series.map((s,i)=>`<g transform="translate(${m.l+8+i*210},${m.t+4})"><rect width=12 height=12 fill="${s.c}"/><text x=16 y=11 font-size=11>${s.n}</text></g>`).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" width=100% role=img><text x=${W/2} y=${H-6} text-anchor=middle font-size=11 fill=#555>${xl}</text><text transform="rotate(-90)" x=${-H/2} y=12 text-anchor=middle font-size=11 fill=#555>${yl}</text>${g}${pa}${lg}</svg>`;}
+// ---------- Planejamento ----------
+const CEN=[['emp','Empregado (CLT)'],['ci20','Contribuinte individual 20% — base teto'],['ci20m','Contribuinte individual 20% — base mínimo'],['ci11','CI plano simplificado 11%'],['mei','MEI (5% do mínimo)'],['parar','Parar de contribuir']];
+function lerPlan(){st.R=parseFloat($('#R').value)||0;st.ativ=$('#ativ').value;st.dep=+$('#dep').value||0;st.desp=parseFloat($('#desp').value)||0;P.sobrevida=parseFloat($('#sob').value)||80;st.contab=$('#contab').checked;}
+function opts(){return {atividade:st.ativ,dep:st.dep,despesas:st.desp,contabilidade:st.contab};}
+function cenarios(){const c=C();return CEN.map(([id,nome])=>{const t=id==='ci20m'?'ci20':id;const o={...opts(),base:id==='ci20m'?P.minimo:id==='ci20'?P.teto:st.R};
+ let R=st.R;if(id==='mei')R=Math.min(st.R,P.meiLimiteMensal);const p=planejar(c,t,R,o);p.nome=nome;p.id=id;return p;});}
+function rPlan(){const ps=cenarios();
+ let h='<tr><th>Cenário</th><th>Aposentadoria em</th><th>Idade</th><th>Valor mensal</th><th>Coef.</th><th>INSS/mês</th><th>IR/mês</th><th>Líquido/mês</th><th>Ganho líq. vitalício*</th></tr>';
+ for(const p of ps){const m=p.melhor;
+  h+=`<tr><td>${p.nome}</td>`+(m?`<td>${fd(m.data)}</td><td>${m.idade.toFixed(1)}</td><td><b>${brl(m.valor)}</b></td><td>${m.coef}%</td>`:'<td colspan=4 class=mut>sem rota (carência insuficiente)</td>')+`<td>${brl(p.trib.inss+(p.trib.das||0))}</td><td>${brl(p.trib.ir)}</td><td>${brl(p.trib.liquido)}</td><td>${p.ganho?brl(p.ganho.liquido):'—'}</td></tr>`;}
+ $('#cen').innerHTML=h;
+ // varredura CI 20%
+ const v=varredura(C(),st.R,25,opts()).filter(p=>p.melhor);
+ if(!v.length){$('#sweepTxt').innerHTML='<p class=mut>Sem rota viável com contribuições de CI 20%.</p>';$('#chB').innerHTML='';$('#chG').innerHTML='';return;}
+ $('#chB').innerHTML=linhas([{n:'Aposentadoria mensal (R$)',c:'#1f6f8b',p:v.map(p=>[p.b,p.melhor.valor])},{n:'Contribuição mensal 20% (R$)',c:'#b23a48',p:v.map(p=>[p.b,p.trib.inss])}],'base de contribuição mensal (R$)','R$',x=>Math.round(x));
+ $('#chG').innerHTML=linhas([{n:'Ganho líquido vitalício (R$)',c:'#2d7d46',p:v.map(p=>[p.b,p.ganho.liquido])}],'base de contribuição mensal (R$)','R$',x=>Math.round(x));
+ const best=v.reduce((a,b)=>b.melhor.valor>a.melhor.valor?b:a),gan=v.reduce((a,b)=>b.ganho.liquido>a.ganho.liquido?b:a);
+ let marg='';for(let i=1;i<v.length;i++){const dB=v[i].melhor.valor-v[i-1].melhor.valor,dC=v[i].trib.inss-v[i-1].trib.inss;if(dC>0){const ret=dB*13*v[i].ganho.anos/(dC*v[i].melhor.nF);v[i].mg=ret;}}
+ const mgs=v.filter(p=>p.mg!=null);const mgBest=mgs.length?mgs.reduce((a,b)=>b.mg>a.mg?b:a):null;
+ let corte=mgs.filter(p=>p.mg>=1);const lim=corte.length?corte[corte.length-1]:null;
+ $('#sweepTxt').innerHTML=`<p>Entre as bases simuladas (mínimo a teto), o <b>maior valor de aposentadoria</b> ocorre com base de <b>${brl(best.b)}</b> (benefício de ${brl(best.melhor.valor)}); o <b>maior ganho líquido vitalício</b> ocorre com base de <b>${brl(gan.b)}</b> (${brl(gan.ganho.liquido)}). `+(lim?`O acréscimo marginal de contribuição se paga dentro da expectativa informada (retorno ≥ 1) até a base aproximada de <b>${brl(lim.b)}</b>`+(lim.b>=P.teto-1?' (isto é, em toda a faixa até o teto)':'; acima dela, contribuir mais não é recuperado em benefícios')+'.':'Em nenhuma faixa o acréscimo marginal de contribuição se paga dentro da expectativa informada; contribuir sobre o mínimo é a opção mais econômica.')+'</p>';}
+// ---------- IR ----------
+function rIR(){const R=st.R,o=opts();const rows=[['emp','Empregado'],['ci20','CI 20%'],['ci11','CI 11%'],['mei','MEI']];
+ let h='<tr><th>Categoria</th><th>Receita bruta</th><th>INSS / DAS</th><th>Dedução usada</th><th>Base de cálculo</th><th>Imposto pela tabela</th><th>Redutor Lei 15.270/25</th><th>IR devido</th><th>Líquido</th></tr>';
+ for(const [t,n] of rows){const RR=t==='mei'?Math.min(R,P.meiLimiteMensal):R;const x=cenarioTributo(t,RR,t==='ci20'?Math.min(RR,P.teto):RR,o);
+  h+=`<tr><td>${n}</td><td>${brl(RR)}</td><td>${brl(t==='mei'?x.das:x.inss)}</td><td>${x.inf&&x.inf.ded!=null?brl(x.inf.ded):'isenção presumida '+brl(x.isento)}</td><td>${brl(x.inf&&x.inf.base!=null?x.inf.base:x.trib)}</td><td>${brl(x.inf&&x.inf.antes!=null?x.inf.antes:0)}</td><td>${brl(x.inf&&x.inf.reducao||0)}</td><td><b>${brl(x.ir)}</b></td><td>${brl(x.liquido)}</td></tr>`;}
+ $('#irt').innerHTML=h;}
+// ---------- Relatório ----------
+function rRel(){const c=C(),rt=rotas(c),pas=mediaPassada(st.rem),S=baseS(),ps=cenarios();const idade=idadeAnos(st.nasc,HOJE);
+ const rot=Object.entries(rt.rotas).filter(([,r])=>r.data).sort((a,b)=>a[1].data-b[1].data);
+ const f=rot[0];const bf=f&&pas.n?beneficio(c,f[0],f[1].data,f[1].tempo,S,f[1].off):null;
+ let h=`<h3>I – Fato</h3><p>Segurado do sexo ${st.sexo==='M'?'masculino':'feminino'}, nascido em ${fd(st.nasc)} (${idade.toFixed(1)} anos em ${fd(HOJE)}), com <b>${ymd(rt.t0)}</b> de tempo de contribuição, dos quais <b>${ymd(rt.tEC)}</b> até 13/11/2019, e <b>${rt.car0}</b> competências de carência computáveis (art. 195, §14, CF), conforme os vínculos e remunerações informados.</p>`;
+ h+=`<h3>II – Direito</h3><p>A apuração observa as regras de transição e a regra de cálculo da EC 103/2019: art. 15 (pontos), art. 16 (idade progressiva), art. 17 (pedágio de 50%), art. 18 (idade mais 15 anos de contribuição/180 contribuições) e art. 20 (idade mais pedágio de 100%), com média de 100% dos salários de contribuição desde 07/1994 e coeficiente de 60% mais 2 pontos percentuais por ano que exceder 20 anos (homens) ou 15 anos (mulheres) de contribuição (art. 26, caput e §§ 2º e 5º, EC 103/2019; art. 29, Lei 8.213/1991), com correção pelo INPC e limitação ao teto (art. 29-B, Lei 8.213/1991). O art. 20 aplica coeficiente de 100% (art. 20, §2º). A planilha considera valores constantes em R$ de hoje. [VERIFICAR FONTE OFICIAL: descarte de contribuições do art. 26, §6º, EC 103/2019, não aplicado; pedágio e fator previdenciário do art. 17 apenas como marcador de elegibilidade.]</p>`;
+ h+=`<h3>III – Resultado da apuração</h3><table>${$('#rotas').innerHTML}</table>`;
+ if(f)h+=`<p>A regra mais próxima é o <b>${f[1].nome}</b>, alcançável em <b>${fd(f[1].data)}</b>`+(bf?`, com renda mensal estimada de <b>${brl(bf.valor)}</b> (média ${brl(bf.media)}, coeficiente ${bf.coef}%), admitida a continuidade de contribuições sobre ${brl(S)}`:'')+'.</p>';else h+='<p>Nenhuma regra é alcançável dentro de 35 anos com as premissas informadas.</p>';
+ h+=`<h3>IV – Planejamento previdenciário e tributário</h3><p>Para rendimento bruto mensal de ${brl(st.R)}, os cenários comparados são os seguintes.</p><table>${$('#cen').innerHTML}</table><p class=mut>* Ganho líquido vitalício = benefícios (13 por ano) até a expectativa de ${P.sobrevida} anos, menos as contribuições futuras, em R$ de hoje e sem desconto a valor presente.</p>`;
+ h+=$('#sweepTxt').innerHTML;
+ h+=`<h3>V – Imposto de renda</h3><table>${$('#irt').innerHTML}</table>`;
+ h+=`<h3>VI – Conclusão</h3><p>As estimativas dependem da fidelidade das remunerações importadas, de lacunas sem registro no CNIS e de premissas de valores reais constantes. Recolhimentos como CI 11% ou MEI (5%) não computam tempo de contribuição para as regras de tempo (art. 21, §§ 2º e 3º, Lei 8.212/1991), salvo complementação; computam para carência e para a aposentadoria por idade. [VERIFICAR FONTE OFICIAL: tabelas de IRRF/redutor 2026 e tratamento do MEI.] Documento de apoio, não substitui análise individual do advogado.</p>`;
+ $('#relBox').innerHTML=h;}
+function copiar(){const el=$('#relBox');const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');$('#msgCop').textContent='Relatório copiado.';}catch(e){$('#msgCop').textContent='Selecione e copie manualmente.';}}
+function render(){const t=document.querySelector('nav button.on').dataset.t;lerPlan();
+ if(t==='1')rDados();else if(t==='2')rApur();else if(t==='3'||t==='4'){rPlan();rIR();}else if(t==='5'){rApur();rPlan();rIR();rRel();}}
+
+tab(1);
+</script></body></html>
