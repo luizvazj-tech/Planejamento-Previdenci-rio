@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-07.10"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-07.11"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
 <style>
 :root{--bg:#f6f7f9;--fg:#1d2733;--mut:#667;--ac:#1f4e79;--card:#fff;--bd:#d9dee5}
 @media(prefers-color-scheme:dark){:root{--bg:#14181d;--fg:#e6e9ed;--mut:#9aa4b0;--ac:#6aa9e0;--card:#1c222a;--bd:#2f3844}}
@@ -27,7 +27,7 @@ td button{padding:2px 9px}
 nav#main{position:sticky;top:0;z-index:5}nav button,.sub button{white-space:nowrap}
 @media(max-width:600px){nav,.sub{gap:4px;padding-left:8px;padding-right:8px}nav button,.sub button{padding:7px 10px;font-size:14px}}
 .gv{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;color:#fff}.gv-alta{background:#b23a48}.gv-media{background:#c98a00}.gv-baixa{background:#667}tr.presente td{background:rgba(31,78,121,.08)}.guia.realce{outline:3px solid #f0a500}.guia h3{margin-top:0}
-.simg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.simc{margin:0}.simc h3{margin-top:0}.simv{font-size:30px;font-weight:700;color:var(--ac);margin:4px 0 8px}.simv span{display:block;font-size:12px;font-weight:400;color:var(--mut)}.simd{font-weight:600}
+.simg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.simc{margin:0}.simc h3{margin-top:0}.simv{font-size:30px;font-weight:700;color:var(--ac);margin:4px 0 8px}.simv span{display:block;font-size:12px;font-weight:400;color:var(--mut)}.simd{font-weight:600}.simt td,.simt th{text-align:right}.simt td:first-child,.simt th:first-child{text-align:left}.simt tr.sel td{background:var(--hl,#fff6d6);font-weight:600}
 .legBtn{font-size:12px;color:var(--mut);margin-top:6px}
 table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--bg);font-weight:600}td input:not([type=checkbox]){width:100%}
 .mut{color:var(--mut)}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.k{border:1px solid var(--bd);border-radius:8px;padding:10px;background:var(--bg)}.k span{display:block;font-size:12px;color:var(--mut)}.k b{font-size:18px}
@@ -60,8 +60,8 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px
 <section class=tab id=t9 hidden><div class=card><h2>Simulador rápido</h2><p class=mut>Informe o salário atual e veja na hora a data e o valor estimado da aposentadoria se ele permanecer. Opcionalmente, informe outro salário para comparar. Usa o CNIS carregado na aba Dados.</p>
 <div class=ctl><label>Categoria <select id=simCat onchange="rSim()"><option value=emp>Empregado (CLT)</option><option value=ci20>Contribuinte individual 20%</option><option value=ci11>Contribuinte individual 11%</option><option value=mei>MEI</option><option value=fac20>Facultativo 20%</option><option value=fac11>Facultativo 11%</option><option value=fac5>Facultativo baixa renda 5%</option></select></label></div>
 <div id=simSal><div class=ctl><label>Salário atual (R$) <input id=simS type=number step=100 style="width:130px" oninput="simSync('#simS','#simSr')"></label> <input id=simSr type=range min=1621 max=8476 step=50 style="width:260px;vertical-align:middle" oninput="simSync('#simSr','#simS')" aria-label="Ajustar salário atual"> <button onclick="acao(this,simUsarCNIS,{ok:'Aplicado'})">Usar último salário do CNIS</button></div>
-<div class=ctl><label>Comparar com outro salário (R$, opcional) <input id=simA type=number step=100 style="width:130px" oninput="simSync('#simA','#simAr')"></label> <input id=simAr type=range min=0 max=8476 step=50 value=0 style="width:260px;vertical-align:middle" oninput="simSync('#simAr','#simA')" aria-label="Ajustar salário de comparação"></div></div>
-<div id=simBox></div></div></section>
+<div class=ctl><label><span id=simAL>Comparar com outro salário (R$, opcional)</span> <input id=simA type=number step=100 style="width:130px" oninput="simSync('#simA','#simAr')"></label> <input id=simAr type=range min=0 max=8476 step=50 value=0 style="width:260px;vertical-align:middle" oninput="simSync('#simAr','#simA')" aria-label="Ajustar salário de comparação"></div></div>
+<div id=simBox></div></div><div class=card id=simEsc></div></section>
 <section class=tab id=t6 hidden><div class=card><h2>Apontamento de inconsistências do CNIS</h2><p class=mut>Combina os indicadores (siglas) lidos do texto do CNIS importado com as inconsistências apuradas pelos dados: vínculos sem remuneração, competências ausentes, intervalos sem registro, remunerações abaixo do mínimo ou acima do teto, vínculos sobrepostos e atividade antes da idade mínima. Ordenado por gravidade.</p><div id=incBox></div></div></section>
 <section class=tab id=t7 hidden><div class=card><h2>Glossário de siglas do CNIS</h2><p><label>Buscar <input id=glosQ placeholder="ex.: PEXT, extemporâneo, GFIP" style="width:280px" oninput="rGlos()"></label></p><div id=glosBox></div></div></section>
 <section class=tab id=t8 hidden><div class=card><h2>Como resolver cada problema do CNIS</h2><p class=mut>Para cada tipo de inconsistência: o que significa, base legal, documentos necessários, onde pedir a regularização e efeitos. Os itens que se aplicam ao CNIS carregado aparecem primeiro. Nomes de serviços do Meu INSS podem mudar; os marcados com ** devem ser conferidos no próprio aplicativo.</p></div><div id=guiaBox></div></section>
@@ -783,16 +783,67 @@ function cardSim(tit,r,ref){if(!r.p)return `<div class="card simc"><h3>${tit}</h
  ${r.p5?`<p>Se esperar mais 5 anos (${fd(r.p5.data)}): <b>${brl(r.p5.valor)}</b>.</p>`:''}
  ${d!=null?`<p class=simd>${d>=0?'+':''}${brl(d)} por mês em relação a manter o salário${dd?`; data ${dd>0?dd+' meses depois':(-dd)+' meses antes'}`:''}.</p>`:''}</div>`;}
 function rSim(){const cat=$('#simCat').value;const s1=parseFloat($('#simS').value)||0;const s2=parseFloat($('#simA').value)||0;
- const usaBase=CATS[cat].base!=='min';$('#simSal').hidden=!usaBase;
+ const usaBase=CATS[cat].base!=='min';$('#simSal').hidden=!usaBase;$('#simAL').textContent=cat==='emp'?'Comparar com outro salário (R$, opcional)':'Valor que deseja contribuir (salário de contribuição, R$)';if(_simVar&&_simVar.cat!==cat)_simVar=null;rEscolha();
  if(!(s1>0)&&usaBase){$('#simBox').innerHTML='<p class=mut>Informe o salário atual.</p>';return;}
  const a=simResultado(cat,s1);let h=cardSim(usaBase?`Se permanecer com ${brl(s1)}`:'Contribuindo sobre o salário mínimo',a,null);
- if(usaBase&&s2>0)h+=cardSim(`Se passar a ${brl(s2)}`,simResultado(cat,s2),a);
+ let imp='';if(usaBase&&s2>0){const b=simResultado(cat,s2);h+=cardSim(cat==='emp'?`Se passar a ${brl(s2)}`:`Contribuindo sobre ${brl(clampSC(s2))}`,b,a);imp=simImpacto(cat,s1,s2,a,b);}
  const avisos=[];const n=Object.keys(st.rem).length;
  if(!st.vinc.length&&!n)avisos.push('Nenhum CNIS carregado: o cálculo considera apenas as contribuições futuras. Importe o CNIS na aba Dados.');
  else if(n<12)avisos.push('CNIS sem remunerações suficientes: a média e o valor não são confiáveis'+(st.presume?'; tempo e carência estão sendo presumidos pelos vínculos de empregado':'')+'.');
  if(usaBase&&(s1>P.teto||s2>P.teto))avisos.push(`Valores acima do teto (${brl(P.teto)}) são limitados ao teto para contribuição e benefício.`);
  if(usaBase&&s1>0&&s1<P.minimo)avisos.push(`Valores abaixo do mínimo (${brl(P.minimo)}) são elevados ao mínimo.`);
- $('#simBox').innerHTML=(avisos.length?`<div class=warn>${avisos.join('<br>')}</div>`:'')+`<div class=simg>${h}</div><p class=mut>Premissas: salário constante em R$ de hoje até a aposentadoria, contribuição sem interrupção a partir de hoje, teto e mínimo constantes em termos reais; regras de transição da EC 103/2019 e média de 100% dos salários desde 07/1994. Para cenários com reajustes ou trechos de salário, use a aba Planejamento.</p>`;}
+ $('#simBox').innerHTML=(avisos.length?`<div class=warn>${avisos.join('<br>')}</div>`:'')+`<div class=simg>${h}</div>${imp?`<div class=card style="margin-top:12px">${imp}</div>`:''}<p class=mut>Premissas: salário constante em R$ de hoje até a aposentadoria, contribuição sem interrupção a partir de hoje, teto e mínimo constantes em termos reais; regras de transição da EC 103/2019 e média de 100% dos salários desde 07/1994. Para cenários com reajustes ou trechos de salário, use a aba Planejamento.</p>`;}
+
+// ---- Escolha do valor de contribuição: impacto, diluição na média e sugestão por varredura ----
+let _simVar=null;
+const pagaEm=(dc,db)=>db>0.005?dc/(db*13/12):null;
+function simImpacto(cat,s1,s2,a,b){if(!a.p||!b.p)return '';
+ const n0=a.s.pas.n,nf=a.p.nF,w=nf/(n0+nf),db=b.p.valor-a.p.valor,dm=b.contrib-a.contrib,dc=b.p.custo-a.p.custo;
+ const fator=a.p.fp?a.p.fp.f:(a.p.coef||100)/100,por100=Math.min(100*w*fator,100);
+ const ga=ganhoDe(a.p),gb=ganhoDe(b.p),pg=pagaEm(dc,db);const anos=gb?gb.anos:0;
+ const piso=a.p.valor<=P.minimo+0.005;
+ let h=`<h3>Faz diferença contribuir sobre ${brl(clampSC(s2))} em vez de ${brl(clampSC(s1))}?</h3><div class=sc><table class=simt><tr><th></th><th>Atual</th><th>Escolhido</th><th>Diferença</th></tr>
+ <tr><td>Salário de contribuição</td><td>${brl(clampSC(s1))}</td><td>${brl(clampSC(s2))}</td><td>${brl(clampSC(s2)-clampSC(s1))}</td></tr>
+ <tr><td>Contribuição mensal (segurado)</td><td>${brl(a.contrib)}</td><td>${brl(b.contrib)}</td><td>${brl(dm)}</td></tr>
+ <tr><td>Contribuições até a aposentadoria</td><td>${brl(a.p.custo)}</td><td>${brl(b.p.custo)}</td><td>${brl(dc)}</td></tr>
+ <tr><td>Data da aposentadoria</td><td>${fd(a.p.data)}</td><td>${fd(b.p.data)}</td><td>${Math.round((b.p.data-a.p.data)/864e5/30.4375)} meses</td></tr>
+ <tr><td>Média dos salários</td><td>${brl(a.p.media)}</td><td>${brl(b.p.media)}</td><td>${brl(b.p.media-a.p.media)}</td></tr>
+ <tr><td><b>Benefício mensal</b></td><td>${brl(a.p.valor)}</td><td>${brl(b.p.valor)}</td><td><b>${db>=0?'+':''}${brl(db)}</b></td></tr>
+ <tr><td>Ganho líquido até ${P.sobrevida} anos*</td><td>${brl(ga.liquido)}</td><td>${brl(gb.liquido)}</td><td>${brl(gb.liquido-ga.liquido)}</td></tr></table></div>`;
+ let concl;
+ if(Math.abs(dm)<0.005)concl='Os dois valores resultam na mesma contribuição (limites de mínimo e teto).';
+ else if(db<=0.005)concl=`<b>Não faz diferença no valor da aposentadoria:</b> o benefício continua em ${brl(b.p.valor)}${b.p.valor<=P.minimo+0.005?', porque a média calculada fica abaixo do salário mínimo e o benefício é elevado ao piso (art. 201, § 2º, CF)':''}. O acréscimo de ${brl(dm)} por mês não teria retorno.`;
+ else concl=`<b>Faz diferença, mas de forma diluída:</b> pagando ${brl(dm)} a mais por mês (${brl(dc)} até ${fd(b.p.data)}), o benefício sobe ${brl(db)} por mês. Recebido 13 vezes ao ano, o acréscimo devolve o que foi pago em cerca de <b>${(pg/12).toFixed(1).replace('.',',')} anos</b> de aposentadoria${anos?`, contra cerca de ${anos.toFixed(1).replace('.',',')} anos de recebimento até a expectativa de ${P.sobrevida} anos: ${pg/12<anos?'<b>compensa</b> dentro dessa expectativa':'<b>não compensa</b> dentro dessa expectativa'}`:''}.`;
+ h+=`<p class=simd>${concl}</p>
+ <p><b>Por que o efeito é diluído.</b> O benefício parte da média aritmética de 100% dos salários de contribuição desde 07/1994 (art. 26, caput, EC 103/2019). Seu CNIS já tem ${n0} competência(s) nessa média e até ${fd(a.p.data)} entrarão mais ${nf}. Assim, o salário futuro pesa ${(100*w).toFixed(1).replace('.',',')}% da média: cada R$ 100,00 a mais por mês no salário de contribuição eleva a média em cerca de ${brl(100*w)} e o benefício em cerca de ${brl(por100)} (após ${a.p.fp?'o fator previdenciário':'o coeficiente de '+a.p.coef+'%'})${piso?', desde que a média ultrapasse o salário mínimo':''}. Quanto mais longo o histórico já registrado e mais próxima a aposentadoria, menor o efeito de aumentar agora.</p>`;
+ return h;}
+function simVarrer(){const cat=$('#simCat').value,s1=clampSC(parseFloat($('#simS').value)||0);const pts=[];
+ for(let v=P.minimo;v<P.teto;v+=250)pts.push(Math.round(v*100)/100);pts.push(P.teto);if(s1>0&&!pts.includes(s1))pts.push(s1);pts.sort((a,b)=>a-b);
+ const L=pts.map(v=>{const r=simResultado(cat,v);if(!r.p)return null;const g=ganhoDe(r.p);return {v,contrib:r.contrib,ben:r.p.valor,custo:r.p.custo,data:r.p.data,liq:g.liquido,anos:g.anos};}).filter(Boolean);
+ if(!L.length){_simVar={cat,erro:true};rEscolha();return 'Sem rota alcançável';}
+ const base=L[0],bmax=Math.max(...L.map(x=>x.ben));
+ const vMax=L.find(x=>x.ben>=bmax-0.5);const vOt=L.reduce((m,x)=>x.liq>m.liq+0.5?x:m,L[0]);
+ const piso=L.filter(x=>x.ben<=P.minimo+0.005).pop();
+ _simVar={cat,s1,L,base,vMax,vOt,piso};rEscolha();return 'Sugestão calculada';}
+function simAplicar(v){$('#simA').value=v.toFixed(2);$('#simAr').value=Math.round(v);rSim();return 'Aplicado: '+brl(v);}
+function rEscolha(){const cat=$('#simCat').value,c=CATS[cat],box=$('#simEsc');if(!box)return;
+ const hd='<h2>Escolher o valor da contribuição</h2>';
+ if(cat==='emp'){box.innerHTML=hd+`<p>Para o empregado, o salário de contribuição é a própria remuneração paga pela empresa, limitada ao teto (art. 28, I e § 5º, Lei 8.212/1991); não há escolha do valor, e o segurado obrigatório não pode filiar-se como facultativo para complementar (art. 13 da Lei 8.213/1991 e art. 14 da Lei 8.212/1991). Recolhimento adicional só é possível se houver outra atividade remunerada (por exemplo, como contribuinte individual), somando-se as remunerações até o teto (art. 28, III e § 5º, Lei 8.212/1991)**. O campo “Comparar com outro salário” acima mostra o efeito de um aumento salarial.</p><p><button onclick="acao(this,()=>{$('#simCat').value='fac20';rSim();return 'Categoria alterada';})">Ver como seria contribuindo como facultativo 20%</button> <span class=mut>(somente para quem não exerce atividade remunerada)</span></p>`;return;}
+ if(c.base==='min'){box.innerHTML=hd+`<p>No plano escolhido a contribuição é fixa sobre o salário mínimo (${c.nome}; art. 21, §§ 2º e 3º, Lei 8.212/1991), de modo que não há escolha de valor e o benefício tende ao salário mínimo; esses recolhimentos também não contam para as regras de aposentadoria por tempo de contribuição, salvo complementação para 20% com juros (art. 21, § 3º)**. Para escolher o valor é preciso contribuir com 20% sobre o salário de contribuição desejado.</p><p><button onclick="acao(this,()=>{$('#simCat').value='${cat.startsWith('fac')?'fac20':'ci20'}';rSim();return 'Categoria alterada';})">Simular com 20% e escolher o valor</button></p>`;return;}
+ const nota=cat.startsWith('fac')?`O facultativo declara o salário de contribuição, entre o salário mínimo e o teto (art. 28, IV e §§ 3º e 5º, Lei 8.212/1991), e recolhe 20% sobre ele (art. 21, caput).`:`Atenção: para o contribuinte individual o salário de contribuição é a remuneração efetivamente auferida no mês, limitada ao teto (art. 28, III e § 5º, Lei 8.212/1991); contribuir sobre valor superior ao rendimento real não tem amparo legal e pode ser glosado pelo INSS**. A escolha livre do valor é própria do facultativo (art. 28, IV).`;
+ let h=hd+`<p>${nota} Informe o valor desejado no campo “Valor que deseja contribuir” acima, ou peça uma sugestão.</p><p><button class=p onclick="acao(this,simVarrer)">Sugerir o melhor valor</button></p>`;
+ const V=_simVar;
+ if(V&&V.cat===cat&&!V.erro){const {L,vMax,vOt,piso,base}=V;
+  const pg=x=>{const p=pagaEm(x.custo-base.custo,x.ben-base.ben);return p==null?'—':(p/12).toFixed(1).replace('.',',')+' anos';};
+  const sel=new Set([L[0].v,vMax.v,vOt.v,piso&&piso.v,V.s1,P.teto]);const mostra=L.filter((x,i)=>sel.has(x.v)||i%4===0);
+  h+=`<p><b>Sugestão.</b> ${piso&&piso.v>P.minimo?`Até ${brl(piso.v)} de salário de contribuição o benefício permanece no salário mínimo, porque a média não supera o piso; contribuir entre o mínimo e esse valor <b>não melhora</b> a aposentadoria. `:''}O benefício máximo nessas premissas (${brl(vMax.ben)}) é atingido contribuindo sobre <b>${brl(vMax.v)}</b> (${brl(vMax.contrib)} por mês). A melhor relação custo-benefício até a expectativa de ${P.sobrevida} anos é contribuir sobre <b>${brl(vOt.v)}</b>, com ganho líquido estimado de ${brl(vOt.liq)}${vOt.v===vMax.v?' (coincide com o valor que maximiza o benefício)':vOt.v===L[0].v?'; acima do mínimo, o acréscimo de benefício não chega a devolver o que se paga a mais dentro dessa expectativa':''}.</p>
+  <p><button onclick="acao(this,()=>simAplicar(${vOt.v}))">Aplicar ${brl(vOt.v)} (melhor custo-benefício)</button> ${vMax.v!==vOt.v?`<button onclick="acao(this,()=>simAplicar(${vMax.v}))">Aplicar ${brl(vMax.v)} (maior benefício)</button>`:''}</p>
+  <div class=sc><table class=simt><tr><th>Salário de contribuição</th><th>Contribuição mensal</th><th>Total até a aposentadoria</th><th>Benefício</th><th>Acréscimo pago em*</th><th>Ganho líquido*</th><th></th></tr>`+
+  mostra.map(x=>`<tr class="${x.v===vOt.v||x.v===vMax.v?'sel':''}"><td>${brl(x.v)}${x.v===V.s1?' (atual)':''}</td><td>${brl(x.contrib)}</td><td>${brl(x.custo)}</td><td>${brl(x.ben)}</td><td>${x===base?'—':pg(x)}</td><td>${brl(x.liq)}</td><td><button onclick="acao(this,()=>simAplicar(${x.v}))">Aplicar</button></td></tr>`).join('')+`</table></div>
+  <p class=warn>Contribuir acima do necessário pode não compensar: o retorno depende de viver o bastante para receber o acréscimo. Com a aposentadoria em ${fd(L[0].data)} e expectativa de ${P.sobrevida} anos (ajustável na aba Planejamento), o recebimento estimado é de ${L[0].anos.toFixed(1).replace('.',',')} anos; se o acréscimo leva mais tempo que isso para se pagar, o valor maior não compensa financeiramente, embora aumente a renda mensal e a pensão por morte dela derivada.</p>
+  <p class=mut>* “Acréscimo pago em”: tempo de aposentadoria necessário para que a diferença de benefício em relação à contribuição sobre o mínimo (13 pagamentos por ano) devolva a diferença de contribuições. “Ganho líquido”: benefícios até a expectativa de vida menos contribuições futuras, em R$ de hoje, sem juros nem impostos. Varredura de ${brl(P.minimo)} ao teto, em passos de R$ 250,00, com salário constante e as mesmas premissas do simulador.</p>`;}
+ else if(V&&V.cat===cat&&V.erro)h+='<p class=mut>Sem aposentadoria alcançável no horizonte de 35 anos com essas premissas.</p>';
+ box.innerHTML=h;}
 // ---------- Relatório ----------
 const REVISAO=[
  ['Art. 17 da EC 103/2019 (pedágio de 50%)','o benefício era calculado com coeficiente de 60% + 2% por ano; passou a ser a média de 100% dos salários multiplicada pelo fator previdenciário (art. 17, parágrafo único, EC 103/2019; art. 29, §§ 7º a 9º, Lei 8.213/1991), com expectativa de sobrevida da Tábua IBGE 2024 e acréscimo de 5 anos para a mulher.'],
