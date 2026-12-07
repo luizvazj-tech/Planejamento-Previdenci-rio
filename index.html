@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-07.4"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
 <style>
 :root{--bg:#f6f7f9;--fg:#1d2733;--mut:#667;--ac:#1f4e79;--card:#fff;--bd:#d9dee5}
 @media(prefers-color-scheme:dark){:root{--bg:#14181d;--fg:#e6e9ed;--mut:#9aa4b0;--ac:#6aa9e0;--card:#1c222a;--bd:#2f3844}}
@@ -30,7 +30,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px
 .sc{overflow-x:auto}.warn{border-left:4px solid #c98a00;padding:6px 10px;background:rgba(201,138,0,.1);font-size:13px;margin:8px 0}
 #relBox{font-family:Georgia,serif;line-height:1.6}#relBox table{font-family:system-ui}
 </style></head><body>
-<header><h1>Apuração e Planejamento Previdenciário a partir do CNIS</h1><p>Cálculo executado inteiramente neste navegador: nenhum dado do CNIS é enviado a servidor. Valores em R$ de hoje (dez/2026), com parâmetros de 2026.</p></header>
+<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><h1>Apuração e Planejamento Previdenciário a partir do CNIS</h1><span><button id=btnAtu onclick="acao(this,atualizar,{ok:'Atualizado'})" title="Verifica se há versão mais recente publicada e recarrega, mantendo os dados digitados">↻ Atualizar</button> <span class=mut style="font-size:12px">versão <span id=verTxt></span></span></span></div><p>Cálculo executado inteiramente neste navegador: nenhum dado do CNIS é enviado a servidor. Valores em R$ de hoje (dez/2026), com parâmetros de 2026.</p></header>
 <nav id=main><button data-t=1 class=on onclick="tab(1)">1. Dados / CNIS</button><button data-t=2 onclick="tab(2)">2. Apuração</button><button data-t=3 onclick="tab(3)">3. Planejamento</button><button data-t=4 onclick="tab(4)">4. Imposto de renda</button><button data-t=5 onclick="tab(5)">5. Relatório</button></nav>
 <main>
 <section class=tab id=t1>
@@ -250,13 +250,13 @@ function acao(btn,fn,o={}){
  btn.classList.remove('done','err');btn.classList.add('busy');btn.textContent='Processando…';
  let msg=btn.parentNode&&btn.parentNode.querySelector(':scope > .btnMsg');
  setTimeout(async()=>{let erro=null;
-  try{await fn();}catch(e){erro=e;}
+  let ret;try{ret=await fn();}catch(e){erro=e;}
   if(!btn.isConnected)return;
   btn.classList.remove('busy');btn.removeAttribute('aria-busy');
   if(erro){btn.classList.add('err');btn.textContent='✕ Erro';
    if(!msg){msg=document.createElement('span');msg.className='btnMsg mut';msg.setAttribute('role','status');msg.style.marginLeft='8px';btn.after(msg);}
    msg.textContent=erro.message||String(erro);}
-  else{btn.classList.add('done','usado');btn.textContent='✓ '+(o.ok||'Concluído');if(msg)msg.textContent='';}
+  else{btn.classList.add('done','usado');btn.textContent='✓ '+(typeof ret==='string'?ret:(o.ok||'Concluído'));if(msg)msg.textContent='';}
   setTimeout(()=>{btn.classList.remove('done','err');btn.innerHTML=orig;btn.disabled=false;btn.style.minWidth='';delete btn.dataset.ocupado;},1600);
  },30);}
 function tab(n){document.querySelectorAll('.tab').forEach(e=>e.hidden=e.id!=='t'+n);document.querySelectorAll('nav#main button').forEach(b=>{b.classList.toggle('on',b.dataset.t==n);b.setAttribute('aria-current',b.dataset.t==n?'page':'false');});render();}
@@ -465,7 +465,31 @@ function copiar(){const el=$('#relBox');const r=document.createRange();r.selectN
 function render(){const t=document.querySelector('nav#main button.on').dataset.t;lerPlan();
  if(t==='1')rDados();else if(t==='2')rApur();else if(t==='3'||t==='4'){rPlan();rIR();}else if(t==='5'){rApur();rPlan();rIR();rRel();}}
 
-tab(1);
+// ---------- atualização da ferramenta ----------
+// Compara a versão embutida com a publicada; se houver nova, guarda o estado só neste navegador (sessionStorage),
+// recarrega sem cache e restaura os dados. Sem internet ou em arquivo local, avisa e nada se perde.
+const VERSAO=document.querySelector('meta[name=versao]').content;
+function estado(){lerPlan();return JSON.stringify({sexo:st.sexo,nasc:iso(st.nasc),vinc:st.vinc.map(v=>({...v,ini:iso(v.ini),fim:iso(v.fim)})),rem:st.rem,
+ cens:st.cens,extra:st.extra,usaEx:st.usaEx,grp:st.grp,mod:st.mod,cenSel:st.cenSel,baseFixa:st.baseFixa,S:st.S,
+ campos:Object.fromEntries(['R','ativ','dep','desp','sob','infl','txt'].map(id=>[id,$('#'+id).value]).concat([['contab',$('#contab').checked]])),
+ aba:document.querySelector('nav#main button.on').dataset.t});}
+function restaurar(){let o;try{o=JSON.parse(sessionStorage.getItem('prevEstado')||'null');}catch(e){}sessionStorage.removeItem('prevEstado');if(!o)return false;
+ Object.assign(st,{sexo:o.sexo,nasc:parseISO(o.nasc),vinc:o.vinc.map(v=>({...v,ini:parseISO(v.ini),fim:parseISO(v.fim)})),rem:o.rem,cens:o.cens,extra:o.extra,usaEx:o.usaEx,grp:o.grp,mod:o.mod,cenSel:o.cenSel,baseFixa:o.baseFixa,S:o.S});
+ for(const [id,v] of Object.entries(o.campos||{})){const el=$('#'+id);if(!el)continue;if(id==='contab')el.checked=v;else el.value=v;}
+ tab(+o.aba||1);return true;}
+async function atualizar(){
+ if(location.protocol==='file:')throw new Error('Arquivo aberto localmente: para atualizar, baixe novamente o index.html ou use o endereço publicado.');
+ if(!navigator.onLine)throw new Error('Sem conexão. A versão aberta continua funcionando normalmente.');
+ let txt;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;txt=await r.text();}
+ catch(e){throw new Error('Não foi possível consultar a versão publicada. A versão aberta continua funcionando.');}
+ const m=/<meta name=versao content="([^"]+)"/.exec(txt);const pub=m?m[1]:null;
+ if(pub&&pub===VERSAO)return 'Já na versão mais recente';
+ sessionStorage.setItem('prevEstado',estado());
+ location.replace(location.pathname+'?v='+Date.now()+location.hash);
+ await new Promise(()=>{});}
+$('#verTxt').textContent=VERSAO;
+if(!restaurar())tab(1);
+else{const b=$('#btnAtu');b.classList.add('done');b.textContent='✓ Atualizado — dados mantidos';setTimeout(()=>{b.classList.remove('done');b.innerHTML='↻ Atualizar';},2500);}
 </script>
 <!-- pdf.js 4.10.38 (Mozilla, Apache-2.0), embutido para leitura local do PDF do CNIS -->
 <script type=text/plain id=pdfLibSrc>/**
