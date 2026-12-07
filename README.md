@@ -10,7 +10,7 @@ Não há importação automática a partir do Meu INSS: o INSS não disponibiliz
 
 ## Advertência
 
-Os resultados são estimativas e dependem das premissas indicadas na própria página (índices de correção, teto, salário mínimo e tabelas de IRPF vigentes). Trechos marcados com [VERIFICAR FONTE OFICIAL] devem ser conferidos na legislação antes de uso em parecer ou peça.
+Os resultados são estimativas e dependem das premissas indicadas na própria página (índices de correção, teto, salário mínimo e tabelas de IRPF vigentes). Trechos marcados com ** (dois asteriscos) devem ser conferidos na legislação antes de uso em parecer ou peça.
 
 ## Componentes de terceiros
 
