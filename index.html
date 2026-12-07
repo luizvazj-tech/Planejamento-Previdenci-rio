@@ -8,7 +8,21 @@ nav{display:flex;gap:4px;padding:8px 16px;flex-wrap:wrap;background:var(--card);
 main{max-width:1100px;margin:0 auto;padding:16px}.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-bottom:14px}
 h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 4px}label{display:inline-block;margin:4px 12px 4px 0;font-size:13px;color:var(--mut)}
 input,select,textarea{font:inherit;padding:6px;border:1px solid var(--bd);border-radius:5px;background:var(--bg);color:var(--fg)}textarea{width:100%;height:110px;font-size:12px}
-button.p{background:var(--ac);color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;font:inherit}button.p:hover{opacity:.9}td button{cursor:pointer}
+button{font:inherit;padding:8px 14px;border-radius:6px;cursor:pointer;border:1px solid var(--bd);background:var(--bg);color:var(--fg);transition:background .15s,opacity .15s,transform .05s,box-shadow .15s;position:relative}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:hover:not(:disabled){box-shadow:0 1px 4px rgba(0,0,0,.18);filter:brightness(1.06)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+button:disabled{cursor:not-allowed;opacity:.6}
+button.busy{cursor:progress;opacity:.85}
+button.busy::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:6px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite}
+button.done{background:#2d7d46!important;border-color:#2d7d46!important;color:#fff!important}
+button.err{background:#b23a48!important;border-color:#b23a48!important;color:#fff!important}
+button.usado::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#2d7d46}
+td button{padding:2px 9px}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){button.busy::before{animation:none}button{transition:none}}
+.legBtn{font-size:12px;color:var(--mut);margin-top:6px}
 table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--bg);font-weight:600}td input:not([type=checkbox]){width:100%}
 .mut{color:var(--mut)}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.k{border:1px solid var(--bd);border-radius:8px;padding:10px;background:var(--bg)}.k span{display:block;font-size:12px;color:var(--mut)}.k b{font-size:18px}
 .sc{overflow-x:auto}.warn{border-left:4px solid #c98a00;padding:6px 10px;background:rgba(201,138,0,.1);font-size:13px;margin:8px 0}
@@ -19,11 +33,11 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px
 <main>
 <section class=tab id=t1>
 <div class=card><h2>Segurado</h2><label>Sexo <select id=sexo onchange="st.sexo=this.value">  <option value=M>Masculino</option><option value=F>Feminino</option></select></label><label>Nascimento <input type=date id=nasc onchange="setNasc(this.value)"></label></div>
-<div class=card><h2>Importar CNIS</h2><p class=mut>Cole o texto do CNIS (Meu INSS ou PDF). São lidas as competências com remuneração (tabelas por ano com JAN…DEZ, ou linhas MM/AAAA seguidas do valor) e pares de datas de início e fim dos vínculos. Confira sempre o resultado.</p><textarea id=txt placeholder="Cole aqui o CNIS"></textarea><p><button class=p onclick="lerTexto()">Ler texto</button> <span id=msgLer class=mut></span></p>
-<p id=remInfo class=mut></p><label>Preencher competências sem valor, dentro dos vínculos, com R$ <input id=fillv type=number step=0.01 style="width:110px"></label><button class=p onclick="preencher()">Preencher (estimativa)</button> <button onclick="limparRem()">Limpar remunerações</button>
+<div class=card><h2>Importar CNIS</h2><p class=mut>Cole o texto do CNIS (Meu INSS ou PDF). São lidas as competências com remuneração (tabelas por ano com JAN…DEZ, ou linhas MM/AAAA seguidas do valor) e pares de datas de início e fim dos vínculos. Confira sempre o resultado.</p><textarea id=txt placeholder="Cole aqui o CNIS"></textarea><p><button class=p onclick="acao(this,lerTexto,{ok:'Lido'})">Ler texto</button> <span id=msgLer class=mut></span></p>
+<p id=remInfo class=mut></p><label>Preencher competências sem valor, dentro dos vínculos, com R$ <input id=fillv type=number step=0.01 style="width:110px"></label><button class=p onclick="acao(this,preencher,{ok:'Preenchido'})">Preencher (estimativa)</button> <button onclick="acao(this,limparRem,{ok:'Limpo',confirma:'Apagar todas as remunerações informadas? A ação não pode ser desfeita (salvo por JSON gerado antes).'})">Limpar remunerações</button>
 <div class=warn>Vínculos sem remuneração listada não entram na média nem na carência (apenas no tempo). Valores abaixo do salário mínimo não contam para carência sem complementação (art. 195, §14, CF).</div></div>
-<div class=card><h2>Vínculos</h2><div class=sc><table><thead><tr><th>Empregador / origem</th><th>Início</th><th>Fim</th><th>Conta tempo</th><th>Conta p/ tempo de contribuição*</th><th></th></tr></thead><tbody id=vbody></tbody></table></div><p><button class=p onclick="addV()">+ Adicionar vínculo</button></p><p class=mut>* Desmarque para períodos de CI 11% ou MEI não complementados.</p></div>
-<div class=card><h2>Salvar / carregar (JSON, apenas no seu aparelho)</h2><textarea id=json></textarea><p><button class=p onclick="expJSON()">Gerar JSON</button> <button onclick="impJSON()">Carregar JSON</button></p></div>
+<div class=card><h2>Vínculos</h2><div class=sc><table><thead><tr><th>Empregador / origem</th><th>Início</th><th>Fim</th><th>Conta tempo</th><th>Conta p/ tempo de contribuição*</th><th></th></tr></thead><tbody id=vbody></tbody></table></div><p><button class=p onclick="acao(this,addV,{ok:'Adicionado'})">+ Adicionar vínculo</button></p><p class=mut>* Desmarque para períodos de CI 11% ou MEI não complementados.</p></div>
+<div class=card><h2>Salvar / carregar (JSON, apenas no seu aparelho)</h2><textarea id=json></textarea><p><button class=p onclick="acao(this,expJSON,{ok:'Gerado'})">Gerar JSON</button> <button onclick="acao(this,impJSON,{ok:'Carregado',confirma:'Substituir os dados atuais pelos do JSON?'})">Carregar JSON</button></p></div>
 </section>
 <section class=tab id=t2 hidden><div class=card><h2>Apuração</h2><div class=kp id=kpis></div></div>
 <div class=card><label>Salário de contribuição futuro (R$ de hoje, entre mínimo e teto) <input id=S type=number step=0.01 onchange="st.S=parseFloat(this.value);render()"></label>
@@ -33,7 +47,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px
 <div class=card><h2>Cenários</h2><div class=sc><table id=cen></table></div><p class=mut>* Ganho líquido vitalício: benefícios (13/ano) até a expectativa informada menos contribuições futuras (R$ de hoje, sem desconto a valor presente).</p></div>
 <div class=card><h2>Contribuinte individual 20%: quanto contribuir?</h2><div id=sweepTxt></div><div id=chB></div><div id=chG></div></div></section>
 <section class=tab id=t4 hidden><div class=card><h2>Imposto de renda por categoria (mensal)</h2><div class=sc><table id=irt></table></div><div class=warn>Tabela mensal progressiva 2026 e redutor da Lei 15.270/2025 aplicados ao rendimento bruto; desconto simplificado de R$ 607,20 usado quando mais favorável. MEI: parcela isenta pela presunção de 8%/16%/32% da receita [VERIFICAR FONTE OFICIAL]. Empregado: considera apenas INSS na dedução.</div></div></section>
-<section class=tab id=t5 hidden><div class=card><p><button class=p onclick="copiar()">Copiar relatório</button> <span id=msgCop class=mut></span></p><div id=relBox></div></div></section>
+<section class=tab id=t5 hidden><div class=card><p><button class=p onclick="acao(this,copiar,{ok:'Copiado'})">Copiar relatório</button> <span id=msgCop class=mut></span></p><div id=relBox></div></div></section>
 </main>
 <script>
 // Séries de referência (valores públicos). INPC: variação mensal % de 07/1994 a 10/2026 (BCB SGS 188).
@@ -182,27 +196,49 @@ const iso=d=>d?d.toISOString().slice(0,10):'';
 const st={sexo:'M',nasc:D(1973,9,25),vinc:[],rem:{},R:8000,ativ:'servicos',dep:0,desp:0,S:null,sobrevida:80,contab:false};
 function C(){return {sexo:st.sexo,nasc:st.nasc,vinc:st.vinc,rem:st.rem,contribui:true,tcFuturo:true};}
 function mesesStr(k){return String(k%12+1).padStart(2,'0')+'/'+Math.floor(k/12);}
-function tab(n){document.querySelectorAll('.tab').forEach(e=>e.hidden=e.id!=='t'+n);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==n));render();}
+// ---------- estados dos botões ----------
+// Padrão: ao clicar, o botão fica desabilitado com indicador "Processando…" (aria-busy);
+// em sucesso exibe "✓ <ok>" em verde por 1,6 s e recebe a marca de "usado";
+// em erro exibe "✕ Erro" em vermelho e a mensagem é mostrada ao lado do botão.
+// Ações destrutivas pedem confirmação antes. Clique duplo durante o processamento é ignorado.
+function acao(btn,fn,o={}){
+ if(btn.dataset.ocupado)return;
+ if(o.confirma&&!confirm(o.confirma))return;
+ const orig=btn.dataset.orig||(btn.dataset.orig=btn.innerHTML);
+ btn.dataset.ocupado=1;btn.style.minWidth=btn.offsetWidth+'px';btn.disabled=true;btn.setAttribute('aria-busy','true');
+ btn.classList.remove('done','err');btn.classList.add('busy');btn.textContent='Processando…';
+ let msg=btn.parentNode&&btn.parentNode.querySelector(':scope > .btnMsg');
+ setTimeout(async()=>{let erro=null;
+  try{await fn();}catch(e){erro=e;}
+  if(!btn.isConnected)return;
+  btn.classList.remove('busy');btn.removeAttribute('aria-busy');
+  if(erro){btn.classList.add('err');btn.textContent='✕ Erro';
+   if(!msg){msg=document.createElement('span');msg.className='btnMsg mut';msg.setAttribute('role','status');msg.style.marginLeft='8px';btn.after(msg);}
+   msg.textContent=erro.message||String(erro);}
+  else{btn.classList.add('done','usado');btn.textContent='✓ '+(o.ok||'Concluído');if(msg)msg.textContent='';}
+  setTimeout(()=>{btn.classList.remove('done','err');btn.innerHTML=orig;btn.disabled=false;btn.style.minWidth='';delete btn.dataset.ocupado;},1600);
+ },30);}
+function tab(n){document.querySelectorAll('.tab').forEach(e=>e.hidden=e.id!=='t'+n);document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.t==n);b.setAttribute('aria-current',b.dataset.t==n?'page':'false');});render();}
 function setNasc(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(m)st.nasc=D(+m[1],+m[2],+m[3]);}
 // ---------- Dados ----------
-function lerTexto(){const r=parseCNIS($('#txt').value);const nk=Object.keys(r.rem).length;
+function lerTexto(){if(!$('#txt').value.trim())throw new Error('Cole o texto do CNIS antes de ler.');const r=parseCNIS($('#txt').value);const nk=Object.keys(r.rem).length;
  for(const k in r.rem){st.rem[k]=Math.min(r.rem[k],1e6);}
  if(r.vinc.length&&confirm(r.vinc.length+' vínculo(s) detectado(s). Substituir a lista atual?'))st.vinc=r.vinc;
  $('#msgLer').textContent=nk+' competência(s) com remuneração lidas. Confira as datas dos vínculos.';render();}
 function addV(){st.vinc.push({nome:'Novo vínculo',ini:D(2026,1,1),fim:HOJE,conta:true,tc:true});render();}
 function delV(i){st.vinc.splice(i,1);render();}
 function editV(i,f,v){const x=st.vinc[i];if(f==='nome')x.nome=v;else if(f==='conta'||f==='tc')x[f]=v;else{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(m)x[f]=D(+m[1],+m[2],+m[3]);}calc();}
-function preencher(){const val=parseFloat($('#fillv').value);if(!(val>0))return;let n=0;
+function preencher(){const val=parseFloat($('#fillv').value);if(!(val>0))throw new Error('Informe um valor maior que zero.');let n=0;
  for(const [a,b] of intervalos(st.vinc,false)){let k=key(new Date(a).getUTCFullYear(),new Date(a).getUTCMonth()+1);const kf=key(new Date(b).getUTCFullYear(),new Date(b).getUTCMonth()+1);
   for(;k<=kf;k++)if(st.rem[k]==null&&k>=key(1994,7)){st.rem[k]=val;n++;}}
  $('#msgLer').textContent=n+' competência(s) sem valor preenchidas com '+brl(val)+' (ESTIMATIVA — substitua pelos valores do CNIS).';render();}
 function limparRem(){st.rem={};render();}
 function expJSON(){$('#json').value=JSON.stringify({sexo:st.sexo,nasc:iso(st.nasc),vinc:st.vinc.map(v=>({nome:v.nome,ini:iso(v.ini),fim:iso(v.fim),conta:v.conta,tc:v.tc})),rem:st.rem});}
-function impJSON(){try{const o=JSON.parse($('#json').value);st.sexo=o.sexo;st.nasc=parseISO(o.nasc);st.vinc=o.vinc.map(v=>({...v,ini:parseISO(v.ini),fim:parseISO(v.fim)}));st.rem=o.rem;render();}catch(e){alert('JSON inválido');}}
+function impJSON(){try{const o=JSON.parse($('#json').value);st.sexo=o.sexo;st.nasc=parseISO(o.nasc);st.vinc=o.vinc.map(v=>({...v,ini:parseISO(v.ini),fim:parseISO(v.fim)}));st.rem=o.rem;render();}catch(e){throw new Error('JSON inválido ou incompleto.');}}
 function parseISO(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);return D(+m[1],+m[2],+m[3]);}
 function rDados(){
  $('#sexo').value=st.sexo;$('#nasc').value=iso(st.nasc);
- $('#vbody').innerHTML=st.vinc.map((v,i)=>`<tr><td><input value="${v.nome.replace(/"/g,'&quot;')}" onchange="editV(${i},'nome',this.value)"></td><td><input type=date value="${iso(v.ini)}" onchange="editV(${i},'ini',this.value)"></td><td><input type=date value="${iso(v.fim)}" onchange="editV(${i},'fim',this.value)"></td><td><input type=checkbox ${v.conta?'checked':''} onchange="editV(${i},'conta',this.checked)"></td><td><input type=checkbox ${v.tc!==false?'checked':''} onchange="editV(${i},'tc',this.checked)"></td><td><button onclick="delV(${i})">×</button></td></tr>`).join('')||'<tr><td colspan=6 class=mut>Nenhum vínculo. Cole o CNIS ou adicione manualmente.</td></tr>';
+ $('#vbody').innerHTML=st.vinc.map((v,i)=>`<tr><td><input value="${v.nome.replace(/"/g,'&quot;')}" onchange="editV(${i},'nome',this.value)"></td><td><input type=date value="${iso(v.ini)}" onchange="editV(${i},'ini',this.value)"></td><td><input type=date value="${iso(v.fim)}" onchange="editV(${i},'fim',this.value)"></td><td><input type=checkbox ${v.conta?'checked':''} onchange="editV(${i},'conta',this.checked)"></td><td><input type=checkbox ${v.tc!==false?'checked':''} onchange="editV(${i},'tc',this.checked)"></td><td><button onclick="acao(this,()=>delV(${i}),{confirma:'Excluir este vínculo?'})" title="Excluir vínculo" aria-label="Excluir vínculo">×</button></td></tr>`).join('')||'<tr><td colspan=6 class=mut>Nenhum vínculo. Cole o CNIS ou adicione manualmente.</td></tr>';
  const ks=Object.keys(st.rem).map(Number).sort((a,b)=>a-b);
  $('#remInfo').textContent=ks.length?`${ks.length} competências com remuneração (${mesesStr(ks[0])} a ${mesesStr(ks[ks.length-1])}).`:'Nenhuma remuneração carregada: a média salarial não pode ser calculada.';}
 // ---------- cálculo ----------
@@ -270,7 +306,7 @@ function rRel(){const c=C(),rt=rotas(c),pas=mediaPassada(st.rem),S=baseS(),ps=ce
  h+=`<h3>V – Imposto de renda</h3><table>${$('#irt').innerHTML}</table>`;
  h+=`<h3>VI – Conclusão</h3><p>As estimativas dependem da fidelidade das remunerações importadas, de lacunas sem registro no CNIS e de premissas de valores reais constantes. Recolhimentos como CI 11% ou MEI (5%) não computam tempo de contribuição para as regras de tempo (art. 21, §§ 2º e 3º, Lei 8.212/1991), salvo complementação; computam para carência e para a aposentadoria por idade. [VERIFICAR FONTE OFICIAL: tabelas de IRRF/redutor 2026 e tratamento do MEI.] Documento de apoio, não substitui análise individual do advogado.</p>`;
  $('#relBox').innerHTML=h;}
-function copiar(){const el=$('#relBox');const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');$('#msgCop').textContent='Relatório copiado.';}catch(e){$('#msgCop').textContent='Selecione e copie manualmente.';}}
+function copiar(){const el=$('#relBox');const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy');}catch(e){}if(!ok)throw new Error('Não foi possível copiar: selecione e copie manualmente.');$('#msgCop').textContent='Relatório copiado.';}
 function render(){const t=document.querySelector('nav button.on').dataset.t;lerPlan();
  if(t==='1')rDados();else if(t==='2')rApur();else if(t==='3'||t==='4'){rPlan();rIR();}else if(t==='5'){rApur();rPlan();rIR();rRel();}}
 
