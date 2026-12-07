@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-07.7"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-07.8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
 <style>
 :root{--bg:#f6f7f9;--fg:#1d2733;--mut:#667;--ac:#1f4e79;--card:#fff;--bd:#d9dee5}
 @media(prefers-color-scheme:dark){:root{--bg:#14181d;--fg:#e6e9ed;--mut:#9aa4b0;--ac:#6aa9e0;--card:#1c222a;--bd:#2f3844}}
@@ -42,7 +42,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px
 <p class=mut>Alternativamente, cole o texto do CNIS (Meu INSS ou PDF). São lidas as competências com remuneração (tabelas por ano com JAN…DEZ, ou linhas MM/AAAA seguidas do valor) e pares de datas de início e fim dos vínculos. Confira sempre o resultado.</p><textarea id=txt placeholder="Cole aqui o CNIS"></textarea><p><button class=p onclick="acao(this,lerTexto,{ok:'Lido'})">Ler texto</button> <span id=msgLer class=mut></span></p>
 <p id=remInfo class=mut></p><label>Preencher competências sem valor, dentro dos vínculos, com R$ <input id=fillv type=number step=0.01 style="width:110px"></label><button class=p onclick="acao(this,preencher,{ok:'Preenchido'})">Preencher (estimativa)</button> <button onclick="acao(this,limparRem,{ok:'Limpo',confirma:'Apagar todas as remunerações informadas? A ação não pode ser desfeita (salvo por JSON gerado antes).'})">Limpar remunerações</button>
 <div class=warn>Vínculos sem remuneração listada não entram na média nem na carência (apenas no tempo). Valores abaixo do salário mínimo não contam para carência sem complementação (art. 195, §14, CF).</div></div>
-<div class=card><h2>Vínculos</h2><div class=sc><table><thead><tr><th>Empregador / origem</th><th>Início</th><th>Fim</th><th>Conta tempo</th><th>Conta p/ tempo de contribuição*</th><th></th></tr></thead><tbody id=vbody></tbody></table></div><p><button class=p onclick="acao(this,addV,{ok:'Adicionado'})">+ Adicionar vínculo</button></p><p class=mut>* Desmarque para períodos de CI 11% ou MEI não complementados.</p><label><input type=checkbox id=soRem checked onchange="st.soRem=this.checked;render()"> Contar tempo apenas nas competências com remuneração lançada no CNIS (critério conservador; vínculos sem remuneração aparecem como lacunas a regularizar)</label></div>
+<div class=card><h2>Vínculos</h2><div class=sc><table><thead><tr><th>Empregador / origem</th><th>Início</th><th>Fim</th><th>Conta tempo</th><th>Conta p/ tempo de contribuição*</th><th></th></tr></thead><tbody id=vbody></tbody></table></div><p><button class=p onclick="acao(this,addV,{ok:'Adicionado'})">+ Adicionar vínculo</button></p><p class=mut>* Desmarque para períodos de CI 11% ou MEI não complementados.</p><label><input type=checkbox id=presume checked onchange="st.presume=this.checked;render()"> Presumir recolhimento nas competências de vínculo de empregado sem remuneração lançada, para tempo e carência (art. 33, § 5º, Lei 8.212/1991; art. 34, I, Lei 8.213/1991) **; a média usa apenas remunerações informadas</label><br><label><input type=checkbox id=soRem checked onchange="st.soRem=this.checked;render()"> Contar tempo apenas nas competências com remuneração lançada no CNIS (critério conservador; vínculos sem remuneração aparecem como lacunas a regularizar)</label></div>
 <div class=card><h2>Salvar / carregar (JSON, apenas no seu aparelho)</h2><textarea id=json></textarea><p><button class=p onclick="acao(this,expJSON,{ok:'Gerado'})">Gerar JSON</button> <button onclick="acao(this,impJSON,{ok:'Carregado',confirma:'Substituir os dados atuais pelos do JSON?'})">Carregar JSON</button></p></div>
 </section>
 <section class=tab id=t2 hidden><div class=card><h2>Painel de acompanhamento</h2><div id=indic></div><div id=sint style="margin-top:10px"></div></div><div class=card><h2>Apuração</h2><div class=kp id=kpis></div></div>
@@ -113,6 +113,10 @@ function intervalos(vinc,filtroTC){
  const out=[];for(const x of iv){const l=out[out.length-1];if(l&&x[0]<=l[1]+864e5)l[1]=Math.max(l[1],x[1]);else out.push([...x]);}
  return out;}
 // Tempo contado apenas nas competências com remuneração, limitado ao período do vínculo (critério conservador)
+// Empregado: recolhimento presumido nas competências do vínculo sem remuneração lançada
+// (art. 33, § 5º, Lei 8.212/1991; arts. 27, I, e 34, I, Lei 8.213/1991) **
+function presumidos(vinc,rem){const out=new Set();if(!st.presume)return out;
+ for(const v of vinc){if(!v.conta)continue;const k0=kDe(v.ini),k1=Math.min(kDe(v.fim),kHoje-1);for(let k=k0;k<=k1;k++)if(rem[k]==null)out.add(k);}return out;}
 function vincRem(vinc,rem){const out=[];for(const ks of Object.keys(rem)){const k=+ks;if(k>=kHoje)continue;const a0=+dIni(k),b0=+dFim(k);
  const ov=vinc.filter(v=>+v.ini<=b0&&+v.fim>=a0);if(ov.length&&ov.every(v=>!v.conta))continue;const vv=ov.filter(v=>v.conta);
  const a=vv.length?Math.max(a0,Math.min(...vv.map(v=>+v.ini))):a0,b=vv.length?Math.min(b0,Math.max(...vv.map(v=>+v.fim))):b0;
@@ -173,9 +177,9 @@ function simular(c,pl){
  for(const e of exs){for(let k=e.k0;k<=e.k1;k++){
    if(k<kHoje){if(e.valor>0){if(c.rem[k]==null)novos.add(k);rem[k]=e.valor;custoEx+=.2*clampSC(e.valor);nEx++;}}else exFut[k]=e;}
   if(e.k0<kHoje&&e.valor>0)vinc.push({ini:dIni(e.k0),fim:new Date(Math.min(+dFim(e.k1),+HOJE-864e5)),conta:true,tc:e.tc!==false});}
- const vT=st.soRem?vincRem(vinc,rem):vinc;const t0=tempoDias(vT,HOJE,true),tEC=tempoDias(vT,EC,true),tA0=tempoDias(vT,HOJE,false);
+ const pres=presumidos(c.vinc,rem);const remT={...rem};for(const k of pres)remT[k]=0;const vT=st.soRem?vincRem(vinc,remT):vinc;const t0=tempoDias(vT,HOJE,true),tEC=tempoDias(vT,EC,true),tA0=tempoDias(vT,HOJE,false);
  // carência: recolhimentos em atraso de competências sem registro não contam (art. 27, II, Lei 8.213/1991)
- let car0=0;for(const ks of Object.keys(rem)){const k=+ks;if(novos.has(k))continue;if(rem[k]>=minEm(k)-0.005)car0++;}
+ let car0=pres.size;for(const ks of Object.keys(rem)){const k=+ks;if(novos.has(k))continue;if(rem[k]>=minEm(k)-0.005)car0++;}
  const pas=mediaPassada(rem);
  const N=12*36,fut=[];
  for(let i=0;i<N;i++){const k=kHoje+i;let m=null;
@@ -208,7 +212,7 @@ function simular(c,pl){
  const ok=Object.values(rotas).filter(r=>r.data);
  const primeira=ok.length?ok.reduce((a,b)=>b.off<a.off||(b.off===a.off&&b.valor>a.valor)?b:a):null;
  function melhorEm(o){let m=null;for(const [id,r] of Object.entries(rotas))if(r.data&&r.off<=o){const b=ben(id,o);if(!m||b.valor>m.valor)m=b;}return m;}
- return {pl,t0,tA0,tEC,car0,pas,rotas,primeira,melhorEm,MAX,nEx,custoEx,fut,tt,ta};}
+ return {pl,pres,t0,tA0,tEC,car0,pas,rotas,primeira,melhorEm,MAX,nEx,custoEx,fut,tt,ta};}
 // Demonstrativo: valor da aposentadoria conforme a data em que for requerida (direito adquirido preservado)
 function demonstrativo(sim,anos=12){if(!sim.primeira)return [];const o0=sim.primeira.off,out=[];
  for(let j=0;j<=anos;j++){const o=Math.round(o0+j*365.25);if(o>sim.MAX)break;const b=sim.melhorEm(o);if(!b)break;if(b.idade>85)break;out.push({...b,j});}
@@ -241,7 +245,7 @@ const fd=d=>d?d.toISOString().slice(0,10).split('-').reverse().join('/'):'—';
 const iso=d=>d?d.toISOString().slice(0,10):'';
 const st={sexo:'M',nasc:D(1973,9,25),vinc:[],rem:{},R:8000,ativ:'servicos',dep:0,desp:0,S:null,sobrevida:80,contab:false,
  cens:[{nome:'Salário constante',trechos:[{ini:'2026-12',valor:null,real:0}]},{nome:'Crescimento real de 2% a.a.',trechos:[{ini:'2026-12',valor:null,real:2}]}],
- extra:[],usaEx:true,soRem:true,nome:'',grp:'emp',mod:{emp:'emp',ci:'ci20',fac:'fac20'},cenSel:{emp:0,ci:0,fac:-1},baseFixa:{emp:5000,ci:8475.55,fac:1621}};
+ extra:[],usaEx:true,soRem:true,presume:true,nome:'',grp:'emp',mod:{emp:'emp',ci:'ci20',fac:'fac20'},cenSel:{emp:0,ci:0,fac:-1},baseFixa:{emp:5000,ci:8475.55,fac:1621}};
 function C(){return {sexo:st.sexo,nasc:st.nasc,vinc:st.vinc,rem:st.rem};}
 function mesesStr(k){return String(k%12+1).padStart(2,'0')+'/'+Math.floor(k/12);}
 // ---------- estados dos botões ----------
@@ -307,11 +311,11 @@ function preencher(){const val=parseFloat($('#fillv').value);if(!(val>0))throw n
   for(;k<=kf;k++)if(st.rem[k]==null&&k>=key(1994,7)){st.rem[k]=val;n++;}}
  $('#msgLer').textContent=n+' competência(s) sem valor preenchidas com '+brl(val)+' (ESTIMATIVA — substitua pelos valores do CNIS).';render();}
 function limparRem(){st.rem={};render();}
-function expJSON(){$('#json').value=JSON.stringify({sexo:st.sexo,nasc:iso(st.nasc),vinc:st.vinc.map(v=>({nome:v.nome,ini:iso(v.ini),fim:iso(v.fim),conta:v.conta,tc:v.tc})),rem:st.rem,cens:st.cens,extra:st.extra,nome:st.nome,soRem:st.soRem});}
-function impJSON(){try{const o=JSON.parse($('#json').value);st.sexo=o.sexo;st.nasc=parseISO(o.nasc);st.vinc=o.vinc.map(v=>({...v,ini:parseISO(v.ini),fim:parseISO(v.fim)}));st.rem=o.rem;if(Array.isArray(o.cens)&&o.cens.length)st.cens=o.cens;if(Array.isArray(o.extra))st.extra=o.extra;if(o.nome!=null)st.nome=o.nome;if(o.soRem!=null)st.soRem=o.soRem;for(const g in st.cenSel)if(st.cenSel[g]>=st.cens.length)st.cenSel[g]=0;render();}catch(e){throw new Error('JSON inválido ou incompleto.');}}
+function expJSON(){$('#json').value=JSON.stringify({sexo:st.sexo,nasc:iso(st.nasc),vinc:st.vinc.map(v=>({nome:v.nome,ini:iso(v.ini),fim:iso(v.fim),conta:v.conta,tc:v.tc})),rem:st.rem,cens:st.cens,extra:st.extra,nome:st.nome,soRem:st.soRem,presume:st.presume});}
+function impJSON(){try{const o=JSON.parse($('#json').value);st.sexo=o.sexo;st.nasc=parseISO(o.nasc);st.vinc=o.vinc.map(v=>({...v,ini:parseISO(v.ini),fim:parseISO(v.fim)}));st.rem=o.rem;if(Array.isArray(o.cens)&&o.cens.length)st.cens=o.cens;if(Array.isArray(o.extra))st.extra=o.extra;if(o.nome!=null)st.nome=o.nome;if(o.soRem!=null)st.soRem=o.soRem;if(o.presume!=null)st.presume=o.presume;for(const g in st.cenSel)if(st.cenSel[g]>=st.cens.length)st.cenSel[g]=0;render();}catch(e){throw new Error('JSON inválido ou incompleto.');}}
 function parseISO(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);return D(+m[1],+m[2],+m[3]);}
 function rDados(){
- $('#sexo').value=st.sexo;$('#nasc').value=iso(st.nasc);$('#nome').value=st.nome||'';$('#soRem').checked=st.soRem;
+ $('#sexo').value=st.sexo;$('#nasc').value=iso(st.nasc);$('#nome').value=st.nome||'';$('#soRem').checked=st.soRem;$('#presume').checked=st.presume;
  $('#vbody').innerHTML=st.vinc.map((v,i)=>`<tr><td><input value="${v.nome.replace(/"/g,'&quot;')}" onchange="editV(${i},'nome',this.value)"></td><td><input type=date value="${iso(v.ini)}" onchange="editV(${i},'ini',this.value)"></td><td><input type=date value="${iso(v.fim)}" onchange="editV(${i},'fim',this.value)"></td><td><input type=checkbox ${v.conta?'checked':''} onchange="editV(${i},'conta',this.checked)"></td><td><input type=checkbox ${v.tc!==false?'checked':''} onchange="editV(${i},'tc',this.checked)"></td><td><button onclick="acao(this,()=>delV(${i}),{confirma:'Excluir este vínculo?'})" title="Excluir vínculo" aria-label="Excluir vínculo">×</button></td></tr>`).join('')||'<tr><td colspan=6 class=mut>Nenhum vínculo. Cole o CNIS ou adicione manualmente.</td></tr>';
  const ks=Object.keys(st.rem).map(Number).sort((a,b)=>a-b);
  $('#remInfo').textContent=ks.length?`${ks.length} competências com remuneração (${mesesStr(ks[0])} a ${mesesStr(ks[ks.length-1])}).`:'Nenhuma remuneração carregada: a média salarial não pode ser calculada.';}
@@ -456,7 +460,7 @@ const faixaK=(a,b)=>a===b?mesAno(a):mesAno(a)+' a '+mesAno(b);
 function grupos(ks){const out=[];for(const k of ks.sort((a,b)=>a-b)){const l=out[out.length-1];if(l&&k===l[1]+1)l[1]=k;else out.push([k,k]);}return out;}
 // Composição do tempo por vínculo
 function composicao(c){return c.vinc.map(v=>{const k0=kDe(v.ini),k1=Math.min(kDe(v.fim),kHoje);let n=0,dd=0;
-  for(let k=k0;k<=k1;k++)if(c.rem[k]!=null){n++;const a=Math.max(+dIni(k),+v.ini),b=Math.min(+dFim(k),+v.fim,+HOJE);if(b>=a)dd+=Math.round((b-a)/864e5)+1;}
+  const pr=presumidos(c.vinc,c.rem);for(let k=k0;k<=k1;k++)if(c.rem[k]!=null||pr.has(k)){if(c.rem[k]!=null)n++;const a=Math.max(+dIni(k),+v.ini),b=Math.min(+dFim(k),+v.fim,+HOJE);if(b>=a)dd+=Math.round((b-a)/864e5)+1;}
   const dv=Math.max(0,Math.round((Math.min(+v.fim,+HOJE)-v.ini)/864e5)+1);
   return {v,n,dias:st.soRem?dd:dv,emCurso:+v.fim>=+HOJE-31*864e5};});}
 // Lacunas e períodos a regularizar
@@ -465,8 +469,8 @@ function lacunas(c){const out=[];const kLim=kHoje-2;const temRem=k=>c.rem[k]!=nu
  for(const v of c.vinc){const k0=kDe(v.ini),k1=Math.min(kDe(v.fim),kLim);const ks=[];let n=0;
   for(let k=k0;k<=k1;k++){cob.add(k);if(temRem(k))n++;else ks.push(k);}
   if(k1<k0)continue;
-  if(!n)out.push({k:k0,per:fd(v.ini)+' a '+fd(v.fim),ref:v.nome,meses:k1-k0+1,sit:'Vínculo sem remuneração lançada no CNIS',prov:'Comprovar por CTPS, ficha de registro, RAIS ou eSocial e requerer a inclusão das remunerações (art. 29-A, § 2º, Lei 8.213/1991) **'});
-  else for(const [a,b] of grupos(ks))out.push({k:a,per:faixaK(a,b),ref:v.nome,meses:b-a+1,sit:'Competência(s) sem remuneração dentro do vínculo de '+fd(v.ini)+' a '+fd(v.fim),prov:'Conferir folha de pagamento, CTPS, extrato do FGTS e eSocial/GFIP'});}
+  if(!n)out.push({k:k0,per:fd(v.ini)+' a '+fd(v.fim),ref:v.nome,meses:k1-k0+1,sit:'Vínculo sem remuneração lançada no CNIS'+(st.presume?' (presumida para tempo e carência)':''),prov:'Comprovar por CTPS, ficha de registro, RAIS ou eSocial e requerer a inclusão das remunerações (art. 29-A, § 2º, Lei 8.213/1991) **'});
+  else for(const [a,b] of grupos(ks))out.push({k:a,per:faixaK(a,b),ref:v.nome,meses:b-a+1,sit:'Competência(s) sem remuneração dentro do vínculo de '+fd(v.ini)+' a '+fd(v.fim)+(st.presume?' (presumida para tempo e carência)':''),prov:'Conferir folha de pagamento, CTPS, extrato do FGTS e eSocial/GFIP'});}
  const ks=Object.keys(c.rem).map(Number);const ini=Math.min(...c.vinc.map(v=>kDe(v.ini)),...(ks.length?ks:[kLim]));
  const sem=[];for(let k=ini;k<=kLim;k++)if(!cob.has(k)&&!temRem(k))sem.push(k);
  for(const [a,b] of grupos(sem))out.push({k:a,per:faixaK(a,b),ref:'Sem qualquer registro no CNIS',meses:b-a+1,sit:'Intervalo sem vínculo nem recolhimento',prov:'Verificar atividade como contribuinte individual (inclusive autônomo ou profissional liberal) ou vínculo não lançado'});
@@ -483,7 +487,7 @@ function quadro(c,sim){const h=c.sexo==='M',R=REGRAS(c.sexo),ano=HOJE.getUTCFull
  const falta=Math.max(0,T-sim.t0);const fil=filiacao(c);
  const L=[];
  L.push({id:'art18',regra:'Aposentadoria por idade (transição)',base:'EC 103/2019, art. 18',req:`${R.idade18} anos de idade (${h?'homem':'mulher'}) e 15 anos de contribuição, com 180 contribuições de carência (art. 25, II, Lei 8.213/1991)`,
-  sit:sim.car0>=180?`Carência de ${sim.car0} contribuições já cumpre o mínimo; ${idade>=R.idade18?'idade também cumprida':'falta apenas a idade'}`:`Faltam ${180-sim.car0} contribuições de carência`});
+  sit:(sim.car0>=180?`Carência de ${sim.car0} contribuições já cumpre o mínimo; ${idade>=R.idade18?'idade também cumprida':'falta apenas a idade'}`:`Carência de ${sim.car0} contribuições; faltam ${180-sim.car0} (cerca de ${((180-sim.car0)/12).toFixed(1).replace('.',',')} anos de contribuição)`)+(sim.pres.size?`; inclui ${sim.pres.size} competências de empregado sem remuneração lançada, com recolhimento presumido`:'')+(Object.keys(c.rem).length||st.presume?'':'; nenhuma remuneração lida do CNIS e presunção desativada')});
  L.push({id:'art16',regra:'Idade mínima progressiva',base:'EC 103/2019, art. 16',req:`${R.tempo} anos de contribuição e idade mínima (${fmtI(R.idade16(ano))} em ${ano}; ${h?65:62} anos a partir de ${anoCap(R.idade16,h?65:62)})`,
   sit:falta?`Faltam ${ext(falta)} de contribuição, contribuindo sem interrupção`:'Tempo de contribuição cumprido'+(idade>=R.idade16(ano)?'':'; falta a idade')});
  L.push({id:'art15',regra:'Pontos',base:'EC 103/2019, art. 15',req:`${R.tempo} anos de contribuição e soma de idade e tempo (${R.pontos(ano)} pontos em ${ano}; ${h?105:100} a partir de ${anoCap(R.pontos,h?105:100)})`,
@@ -515,7 +519,7 @@ function indicadores(c,sim){const R=REGRAS(c.sexo),idade=idadeAnos(c.nasc,HOJE);
    else if(+r18.data>+ani+864e5)sub=`Idade em ${fd(ani)}, mas o art. 18 só em ${fd(r18.data)}: faltam ${180-sim.car0} contribuições de carência`;
    else sub=`Em ${fd(ani)}, pelo art. 18`;return [`Faltam para os ${R.idade18} anos`,v,sub];})(),
   [`Contribuição que falta para ${R.tempo} anos`,sim.t0>=T?'cumprido':ext(T-sim.t0),rT?`Contribuindo sem interrupção, em ${fd(rT.data)}`:'']];}
-function avisoRem(c){const n=Object.keys(c.rem).length;if(!c.vinc.length||n>=12)return '';return `<div class=warn><b>Atenção:</b> ${n?'apenas '+n+' competência(s) com remuneração foram lidas':'nenhuma remuneração foi lida'} para ${c.vinc.length} vínculo(s). Sem remunerações, o tempo contado, a carência e a média ficam zerados ou subestimados, e a data do art. 18 passa a depender de 180 novas contribuições. Verifique se o PDF do CNIS baixado inclui as remunerações (no Meu INSS, extrato com “relações previdenciárias e remunerações”) ** ou cole o texto com as competências.</div>`;}
+function avisoRem(c){const n=Object.keys(c.rem).length;if(!c.vinc.length||n>=12)return '';return `<div class=warn><b>Atenção:</b> ${n?'apenas '+n+' competência(s) com remuneração foram lidas':'nenhuma remuneração foi lida'} para ${c.vinc.length} vínculo(s). ${st.presume?'O tempo e a carência estão sendo contados pelos vínculos, com recolhimento presumido; a média, porém, fica sem base e o valor do benefício não é confiável.':'Sem remunerações, o tempo contado, a carência e a média ficam zerados ou subestimados, e a data do art. 18 passa a depender de 180 novas contribuições.'} Verifique se o PDF do CNIS baixado inclui as remunerações (no Meu INSS, extrato com “relações previdenciárias e remunerações”) ** ou cole o texto com as competências.</div>`;}
 function htmlIndic(ind){return '<div class=kp>'+ind.map(([a,b,s])=>`<div class=k><span>${a}</span><b>${b}</b><span>${s}</span></div>`).join('')+'</div>';}
 // Gráficos do painel
 function barras(itens,un,W=720){const H=28*itens.length+30,l=230,mx=Math.max(...itens.map(i=>i.v),1);
@@ -553,7 +557,7 @@ function conclusao(c,sim){const p=sim.primeira;const l=lacunas(c);let h='';
  if(rec.length)h+='<p>Recomenda-se '+rec.map((r,i)=>(i===0?'em primeiro lugar, ':i===rec.length-1?'por fim, ':'em seguida, ')+r).join('; ')+'.</p>';
  return h;}
 function metodologia(c){const ks=Object.keys(c.rem).map(Number);const baixo=ks.filter(k=>k<kHoje&&c.rem[k]<minEm(k)-0.005);
- return `<p>${st.soRem?'Contou-se como tempo apenas a competência com remuneração lançada no CNIS, limitada ao período do vínculo correspondente':'Contou-se como tempo todo o período dos vínculos marcados'}, com ano de 365 dias e mês de 30 dias na exibição. A projeção supõe contribuição ininterrupta a partir de hoje, salvo cenário diverso no planejamento. Não há conversão de tempo especial. Vínculos concomitantes não somam tempo em duplicidade.</p>`+
+ return `<p>${st.soRem?'Contou-se como tempo apenas a competência com remuneração lançada no CNIS'+(st.presume?' ou, em vínculo de empregado, com recolhimento presumido (art. 33, § 5º, Lei 8.212/1991; art. 34, I, Lei 8.213/1991)':'')+', limitada ao período do vínculo correspondente':'Contou-se como tempo todo o período dos vínculos marcados'}, com ano de 365 dias e mês de 30 dias na exibição. A projeção supõe contribuição ininterrupta a partir de hoje, salvo cenário diverso no planejamento. Não há conversão de tempo especial. Vínculos concomitantes não somam tempo em duplicidade.</p>`+
  (baixo.length?`<p>Competências com remuneração inferior ao salário mínimo da época: ${grupos(baixo).map(([a,b])=>faixaK(a,b)).join(', ')}. ${baixo.some(k=>k>=key(2019,11))?'As posteriores a 13/11/2019 só contam com complementação, utilização de excedente ou agrupamento (art. 195, § 14, CF; art. 29 da EC 103/2019).':''}</p>`:'')+
  `<p>Coeficiente calculado por ano completo de contribuição que exceder o mínimo, conforme a literalidade do art. 26, § 2º, da EC 103/2019. Pontos a conferir no texto oficial antes de qualquer peça ou requerimento **: o requisito de mais de 33/28 anos do art. 17 da EC 103/2019, o art. 25, II, da Lei 8.213/1991 (carência de 180 contribuições) e o art. 195, § 14, da Constituição Federal (competências abaixo do mínimo).</p>`;}
 // ---------- Relatório ----------
@@ -597,11 +601,11 @@ function render(){const t=document.querySelector('nav#main button.on').dataset.t
 // recarrega sem cache e restaura os dados. Sem internet ou em arquivo local, avisa e nada se perde.
 const VERSAO=document.querySelector('meta[name=versao]').content;
 function estado(){lerPlan();return JSON.stringify({sexo:st.sexo,nasc:iso(st.nasc),vinc:st.vinc.map(v=>({...v,ini:iso(v.ini),fim:iso(v.fim)})),rem:st.rem,
- cens:st.cens,extra:st.extra,usaEx:st.usaEx,nome:st.nome,soRem:st.soRem,grp:st.grp,mod:st.mod,cenSel:st.cenSel,baseFixa:st.baseFixa,S:st.S,
+ cens:st.cens,extra:st.extra,usaEx:st.usaEx,nome:st.nome,soRem:st.soRem,presume:st.presume,grp:st.grp,mod:st.mod,cenSel:st.cenSel,baseFixa:st.baseFixa,S:st.S,
  campos:Object.fromEntries(['R','ativ','dep','desp','sob','infl','txt'].map(id=>[id,$('#'+id).value]).concat([['contab',$('#contab').checked]])),
  aba:document.querySelector('nav#main button.on').dataset.t});}
 function restaurar(){let o;try{o=JSON.parse(sessionStorage.getItem('prevEstado')||'null');}catch(e){}sessionStorage.removeItem('prevEstado');if(!o)return false;
- Object.assign(st,{sexo:o.sexo,nasc:parseISO(o.nasc),vinc:o.vinc.map(v=>({...v,ini:parseISO(v.ini),fim:parseISO(v.fim)})),rem:o.rem,cens:o.cens,extra:o.extra,usaEx:o.usaEx,nome:o.nome||'',soRem:o.soRem!==false,grp:o.grp,mod:o.mod,cenSel:o.cenSel,baseFixa:o.baseFixa,S:o.S});
+ Object.assign(st,{sexo:o.sexo,nasc:parseISO(o.nasc),vinc:o.vinc.map(v=>({...v,ini:parseISO(v.ini),fim:parseISO(v.fim)})),rem:o.rem,cens:o.cens,extra:o.extra,usaEx:o.usaEx,nome:o.nome||'',soRem:o.soRem!==false,presume:o.presume!==false,grp:o.grp,mod:o.mod,cenSel:o.cenSel,baseFixa:o.baseFixa,S:o.S});
  for(const [id,v] of Object.entries(o.campos||{})){const el=$('#'+id);if(!el)continue;if(id==='contab')el.checked=v;else el.value=v;}
  tab(+o.aba||1);return true;}
 async function atualizar(){
