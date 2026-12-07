@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-07.6"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-07.7"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
 <style>
 :root{--bg:#f6f7f9;--fg:#1d2733;--mut:#667;--ac:#1f4e79;--card:#fff;--bd:#d9dee5}
 @media(prefers-color-scheme:dark){:root{--bg:#14181d;--fg:#e6e9ed;--mut:#9aa4b0;--ac:#6aa9e0;--card:#1c222a;--bd:#2f3844}}
@@ -298,7 +298,7 @@ async function lerPDF(f){
 function lerTexto(){if(!$('#txt').value.trim())throw new Error('Cole o texto do CNIS antes de ler.');const r=parseCNIS($('#txt').value);const nk=Object.keys(r.rem).length;
  for(const k in r.rem){st.rem[k]=Math.min(r.rem[k],1e6);}
  if(r.vinc.length&&confirm(r.vinc.length+' vínculo(s) detectado(s). Substituir a lista atual?'))st.vinc=r.vinc;
- $('#msgLer').textContent=nk+' competência(s) com remuneração lidas. Confira as datas dos vínculos.';render();}
+ $('#msgLer').textContent=nk+' competência(s) com remuneração lidas. Confira as datas dos vínculos.'+(!nk&&r.vinc.length?' ATENÇÃO: nenhuma remuneração encontrada; o extrato pode ter sido gerado sem as remunerações.':'');render();}
 function addV(){st.vinc.push({nome:'Novo vínculo',ini:D(2026,1,1),fim:HOJE,conta:true,tc:true});render();}
 function delV(i){st.vinc.splice(i,1);render();}
 function editV(i,f,v){const x=st.vinc[i];if(f==='nome')x.nome=v;else if(f==='conta'||f==='tc')x[f]=v;else{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(m)x[f]=D(+m[1],+m[2],+m[3]);}calc();}
@@ -324,7 +324,7 @@ function rApur(){const c=C();const S=baseS();const sim=simular(c,{cat:'ci20',bas
  const idade=idadeAnos(st.nasc,HOJE);
  $('#kpis').innerHTML=[['Idade hoje',idade.toFixed(1)+' anos'],['Tempo de contribuição',ymd(sim.t0)],['Tempo até 13/11/2019',ymd(sim.tEC)],['Carência (competências ≥ mínimo)',sim.car0+' / 180'],['Média salarial (R$ de hoje)',pas.n?brl(pas.media):'sem remunerações'],['Competências na média',pas.n]].map(([a,b])=>`<div class=k><span>${a}</span><b>${b}</b></div>`).join('');
  $('#rotas').innerHTML=htmlRegras(sim);
- $('#indic').innerHTML=htmlIndic(indicadores(c,sim));$('#sint').innerHTML=sintese(c,sim);$('#quadroBox').innerHTML=htmlQuadro(quadro(c,sim));$('#compBox').innerHTML=htmlComposicao(c);$('#lacBox').innerHTML=htmlLacunas(c);$('#grafBox').innerHTML=htmlGraficosPainel(c,sim);
+ $('#indic').innerHTML=avisoRem(c)+htmlIndic(indicadores(c,sim));$('#sint').innerHTML=sintese(c,sim);$('#quadroBox').innerHTML=htmlQuadro(quadro(c,sim));$('#compBox').innerHTML=htmlComposicao(c);$('#lacBox').innerHTML=htmlLacunas(c);$('#grafBox').innerHTML=htmlGraficosPainel(c,sim);
  const itens=pas.itens.sort((a,b)=>a.k-b.k);
  $('#chHist').innerHTML=itens.length?linhas([{n:'Remuneração corrigida (INPC)',c:'#1f6f8b',p:itens.map(i=>[i.k/12,i.c])},{n:'Teto de hoje',c:'#b23a48',p:[[itens[0].k/12,P.teto],[itens[itens.length-1].k/12,P.teto]]}],'ano','R$ de hoje'):'';}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
@@ -510,8 +510,12 @@ function indicadores(c,sim){const R=REGRAS(c.sexo),idade=idadeAnos(c.nasc,HOJE);
  const nRem=Object.keys(c.rem).filter(k=>+k<kHoje).length;
  return [['Tempo de contribuição hoje',ext(sim.t0),`${nRem} competências com remuneração; carência ${sim.car0} de 180`],
   ['Idade hoje',difCal(c.nasc,HOJE).replace(/ e \d+ dias?$/,''),'Nascimento em '+fd(c.nasc)],
-  [`Faltam para os ${R.idade18} anos`,r18.data?(r18.data>HOJE?difCal(HOJE,r18.data):'requisito cumprido'):'—',r18.data?`Em ${fd(r18.data)}, pelo art. 18`:'carência insuficiente'],
+  (()=>{const ani=D(c.nasc.getUTCFullYear()+R.idade18,c.nasc.getUTCMonth()+1,c.nasc.getUTCDate());const v=ani>HOJE?difCal(HOJE,ani):'idade cumprida';
+   let sub;if(!r18.data)sub=`Idade em ${fd(ani)}; carência de 180 contribuições não alcançada no horizonte`;
+   else if(+r18.data>+ani+864e5)sub=`Idade em ${fd(ani)}, mas o art. 18 só em ${fd(r18.data)}: faltam ${180-sim.car0} contribuições de carência`;
+   else sub=`Em ${fd(ani)}, pelo art. 18`;return [`Faltam para os ${R.idade18} anos`,v,sub];})(),
   [`Contribuição que falta para ${R.tempo} anos`,sim.t0>=T?'cumprido':ext(T-sim.t0),rT?`Contribuindo sem interrupção, em ${fd(rT.data)}`:'']];}
+function avisoRem(c){const n=Object.keys(c.rem).length;if(!c.vinc.length||n>=12)return '';return `<div class=warn><b>Atenção:</b> ${n?'apenas '+n+' competência(s) com remuneração foram lidas':'nenhuma remuneração foi lida'} para ${c.vinc.length} vínculo(s). Sem remunerações, o tempo contado, a carência e a média ficam zerados ou subestimados, e a data do art. 18 passa a depender de 180 novas contribuições. Verifique se o PDF do CNIS baixado inclui as remunerações (no Meu INSS, extrato com “relações previdenciárias e remunerações”) ** ou cole o texto com as competências.</div>`;}
 function htmlIndic(ind){return '<div class=kp>'+ind.map(([a,b,s])=>`<div class=k><span>${a}</span><b>${b}</b><span>${s}</span></div>`).join('')+'</div>';}
 // Gráficos do painel
 function barras(itens,un,W=720){const H=28*itens.length+30,l=230,mx=Math.max(...itens.map(i=>i.v),1);
@@ -563,7 +567,7 @@ const REVISAO=[
 function rRel(){const c=C(),S=baseS();const sim=simular(c,{cat:'ci20',base:S,extras:false});const idade=idadeAnos(st.nasc,HOJE);const f=sim.primeira;
  const ind=indicadores(c,sim);
  let h=`<h2 style="font-size:18px">Aposentadoria: quadro explicativo e painel de acompanhamento</h2><p>${st.nome?'Segurado: <b>'+esc(st.nome)+'</b><br>':''}Base: extrato de contribuições (CNIS) e dados informados, posição em ${fd(HOJE)}. Estimativa própria, que não substitui a contagem oficial do INSS.</p>`;
- h+=`<h3>I – Síntese</h3>${sintese(c,sim)}`;
+ h+=`<h3>I – Síntese</h3>${avisoRem(c)}${sintese(c,sim)}`;
  h+=`<h3>II – Fato</h3><p><b>Indicadores principais</b></p><table><tr>${ind.map(x=>`<th>${x[0]}</th>`).join('')}</tr><tr>${ind.map(x=>`<td><b>${x[1]}</b><br><span class=mut>${x[2]}</span></td>`).join('')}</tr></table>`;
  h+=`<p><b>Composição do tempo contado</b></p><p>`+(st.soRem?'Contaram-se apenas as competências com remuneração lançada no CNIS':'Contou-se o período integral dos vínculos')+`, o que resulta em <b>${ext(sim.t0)}</b> (${sim.t0} dias). Até 13/11/2019, data de vigência da EC 103/2019, eram ${ext(sim.tEC)}.</p>`+htmlComposicao(c)+`<p class=mut>Gráfico 1. Tempo contado por vínculo, em anos.</p>`;
  h+=`<p><b>Lacunas e períodos a regularizar</b></p>`+htmlLacunas(c);
