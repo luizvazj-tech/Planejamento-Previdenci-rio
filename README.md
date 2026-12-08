@@ -16,13 +16,19 @@ A base de clientes fica apenas no armazenamento local do navegador, segue a opç
 
 A interface segue a identidade visual Mallora: Carvão Profundo #0B0B0B, Dourado Refinado #D4AF6A, Off-white Quente #F6F3EA e Grafite #3A3A3A, com tom escurecido do dourado (#7A5C22) apenas em texto sobre fundo claro, para contraste WCAG AA.
 
+## Inconsistências do CNIS e peças para corrigi-las
+
+A aba **Inconsistências do CNIS** indica, em cada apontamento, a competência (mês/ano) e o vínculo exatos do problema, com o número de competências afetadas, os valores constantes do extrato quando pertinentes e, para os intervalos sem registro, os vínculos entre os quais se situam. Os indicadores do extrato são localizados pelo número sequencial do vínculo e agrupados por competência.
+
+A aba **Peças e requerimentos** gera, a partir das inconsistências selecionadas e dos dados do cliente, cinco modelos: requerimento administrativo de acerto do CNIS ao INSS, notificação ao empregador com modelo de declaração (art. 19-B, § 4º, do Decreto 3.048/1999), recurso ordinário ao CRPS, petição inicial de ação declaratória de tempo e salários de contribuição e petição inicial de concessão de aposentadoria com pedido subsidiário de reafirmação da DER. Cada peça traz fatos com vínculo e competência, fundamentos com o dispositivo legal exato, pedidos, rol de documentos e quadro de competências; o sistema sugere o documento adequado à fase do caso, calcula o prazo do recurso e sugere o valor da causa. O texto é editável antes de imprimir, salvar em PDF ou baixar em Word (.docx). Campos não informados aparecem destacados entre colchetes e os pontos que dependem de conferência levam **, listados em quadro próprio, para revisão antes do protocolo.
+
 ## Advertência
 
 Os resultados são estimativas e dependem das premissas indicadas na própria página (índices de correção, teto, salário mínimo e tabelas de IRPF vigentes). Trechos marcados com ** (dois asteriscos) devem ser conferidos na legislação antes de uso em parecer ou peça.
 
 ## Testes automatizados
 
-A pasta `tests/` contém 46 testes executados em navegador real (Chromium, via Playwright): 24 sobre o motor de cálculo, conferidos contra a legislação citada em cada caso, 13 sobre a interface e 9 sobre a página inicial do escritório (cadastro a partir do CNIS, fichas com várias análises, comparação, salvaguardas, persistência, exportação e importação), abrangendo a leitura de PDFs do CNIS (retrato, paisagem com rotação de página, digitalizado, protegido por senha, arquivo inválido e extrato sem remunerações), o comportamento dos botões, a importação de JSON, a persistência no navegador, o botão Atualizar, a acessibilidade (axe-core, WCAG 2.1 A/AA) e o desempenho. Para executar: `npm install`, `npx playwright install chromium` e `npm test`. Os PDFs de teste, com dados fictícios, são gerados por `tools/gerar_fixtures.py` (requer reportlab). O relatório da auditoria de 08/12/2026 está em `docs/AUDITORIA.md`.
+A pasta `tests/` contém 51 testes executados em navegador real (Chromium, via Playwright): 24 sobre o motor de cálculo, conferidos contra a legislação citada em cada caso, 13 sobre a interface, 9 sobre a página inicial do escritório e 5 sobre a competência exata das inconsistências e o gerador de peças (cinco modelos, sugestão do documento, prazo do recurso, valor da causa, edição, exportação em Word com conferência do arquivo, impressão, persistência e saneamento do rascunho) (cadastro a partir do CNIS, fichas com várias análises, comparação, salvaguardas, persistência, exportação e importação), abrangendo a leitura de PDFs do CNIS (retrato, paisagem com rotação de página, digitalizado, protegido por senha, arquivo inválido e extrato sem remunerações), o comportamento dos botões, a importação de JSON, a persistência no navegador, o botão Atualizar, a acessibilidade (axe-core, WCAG 2.1 A/AA) e o desempenho. Para executar: `npm install`, `npx playwright install chromium` e `npm test`. Os PDFs de teste, com dados fictícios, são gerados por `tools/gerar_fixtures.py` (requer reportlab). O relatório da auditoria de 08/12/2026 está em `docs/AUDITORIA.md`.
 
 ## Componentes de terceiros
 

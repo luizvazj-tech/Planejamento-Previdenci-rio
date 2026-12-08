@@ -8,7 +8,7 @@ import { abrir, ev, carregar, remPeriodo, FIX } from './helpers.mjs';
 
 const require = createRequire(import.meta.url);
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const ABAS = [0, 1, 9, 2, 3, 4, 6, 7, 8, 5];
+const ABAS = [0, 1, 9, 2, 3, 4, 6, 7, 8, 10, 5];
 
 let A, page;
 before(async () => { A = await abrir(); page = A.page; await page.evaluate(() => localStorage.clear()); });

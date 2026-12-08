@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-08.2"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-08.3"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
 <style>
 :root{/* Identidade visual Mallora: Carvão Profundo #0B0B0B, Dourado Refinado #D4AF6A, Off-white Quente #F6F3EA, Grafite #3A3A3A.
  --m-dourado-esc é tom escurecido do Dourado Refinado, usado só em texto sobre fundo claro para atender ao contraste WCAG AA. */
@@ -45,10 +45,18 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px
 .formCad label{display:inline-flex;flex-direction:column;gap:3px;margin:4px 14px 6px 0}.formCad label>span{white-space:nowrap}.formCad label.obs{display:flex;margin-right:0}.formCad textarea{height:60px;font-size:13px}
 .dashg{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}.dashg h3{margin-top:0}
 .lgpd{border-left:4px solid var(--m-dourado);padding:8px 12px;background:var(--hl);font-size:13px;margin:8px 0}
-tr.ativo td{background:var(--hl)}.k b{font-variant-numeric:tabular-nums}
+tr.ativo td{background:var(--hl)}
+.pecaBarra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pecaTipo{display:block;border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin:0 0 8px;background:var(--bg);color:var(--fg);font-size:14px}.pecaTipo.sug{border-color:var(--m-dourado);box-shadow:inset 3px 0 0 var(--m-dourado)}.pecaTipo span{display:block;font-size:12px;color:var(--mut);margin-left:24px}
+.pecaSelT td:first-child{width:32px}.pecaSelT label{margin:0}.formCad fieldset{border:1px solid var(--bd);border-radius:8px;margin:0 0 10px;padding:6px 10px}.formCad legend{font-size:13px;font-weight:600;color:var(--fg);padding:0 4px}
+#pecaDoc{background:#fff;color:#111;font:12pt/1.5 Arial,Helvetica,sans-serif;padding:48px 56px;border:1px solid var(--bd);border-radius:4px;max-width:860px;margin:0 auto;min-height:220px;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+#pecaDoc:focus-visible{outline:3px solid var(--foco);outline-offset:2px}#pecaDoc p{text-align:justify;text-indent:2.5em;margin:0 0 10px}#pecaDoc p.cen,#pecaDoc h2,#pecaDoc h3.cen{text-align:center;text-indent:0}#pecaDoc p.dir{text-align:right;text-indent:0}#pecaDoc p.sem{text-indent:0}
+#pecaDoc h2{font-size:12pt;font-weight:700;margin:0 0 18px;text-transform:uppercase}#pecaDoc h3{font-size:12pt;font-weight:700;margin:18px 0 8px}#pecaDoc table{font-size:10pt;margin:6px 0 14px;font-family:Arial,Helvetica,sans-serif}#pecaDoc th,#pecaDoc td{border:1px solid #999;padding:4px 6px;color:#111;background:#fff}
+#pecaDoc .pend{background:#fde9b0;color:#000;padding:0 2px;border-radius:2px}#pecaDoc p.nota{font-size:10pt;color:#333;text-indent:0;border-top:1px solid #bbb;padding-top:6px}#pecaDoc .vazio{color:#555;text-indent:0;text-align:center}
+@media print{body.printPeca>*:not(main),body.printPeca main>*:not(#t10),body.printPeca #t10>*:not(.pecaPapel),body.printPeca .pecaPapel>*:not(#pecaDoc){display:none!important}body.printPeca #t10{display:block!important}body.printPeca .pecaPapel{border:0;padding:0;margin:0;background:#fff}body.printPeca #pecaDoc{border:0;box-shadow:none;padding:0;max-width:none}body.printPeca #pecaDoc .pend{background:none}body.printPeca{background:#fff}}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}.sugB{display:inline-block;font-size:11px;font-weight:600;background:#2d7d46;color:#fff;border-radius:9px;padding:0 7px;margin-left:6px}.k b{font-variant-numeric:tabular-nums}
 </style></head><body>
 <header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div class=marca><svg width=44 height=34 viewBox="0 0 44 34" aria-hidden=true><defs><linearGradient id=mg x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color="#E6C98E"/><stop offset=1 stop-color="#B8914A"/></linearGradient></defs><path d="M3 32 C6 12 10 4 16 4 C22 4 24 12 26 32 M18 32 C21 12 25 4 31 4 C37 4 40 12 41 32" fill=none stroke="url(#mg)" stroke-width=5.5 stroke-linecap=round /></svg><div><small id=marcaTxt>Mallora</small><h1>Apuração e Planejamento Previdenciário a partir do CNIS</h1></div></div><span><button id=btnAtu onclick="acao(this,atualizar,{ok:'Atualizado'})" title="Verifica se há versão mais recente publicada e recarrega, mantendo os dados digitados">↻ Atualizar</button> <span class=mut style="font-size:12px">versão <span id=verTxt></span></span></span></div><p>Cálculo executado inteiramente neste navegador: nenhum dado do CNIS é enviado a servidor. Valores em R$ de hoje (dez/2026), com parâmetros de 2026.</p></header>
-<nav id=main><button data-t=0 onclick="tab(0)">Início</button><button data-t=1 class=on onclick="tab(1)">1. Dados / CNIS</button><button data-t=9 onclick="tab(9)">2. Simulador rápido</button><button data-t=2 onclick="tab(2)">3. Apuração</button><button data-t=3 onclick="tab(3)">4. Planejamento</button><button data-t=4 onclick="tab(4)">5. Imposto de renda</button><button data-t=6 onclick="tab(6)">6. Inconsistências do CNIS</button><button data-t=7 onclick="tab(7)">7. Glossário</button><button data-t=8 onclick="tab(8)">8. Como resolver</button><button data-t=5 onclick="tab(5)">9. Relatório</button></nav>
+<nav id=main><button data-t=0 onclick="tab(0)">Início</button><button data-t=1 class=on onclick="tab(1)">1. Dados / CNIS</button><button data-t=9 onclick="tab(9)">2. Simulador rápido</button><button data-t=2 onclick="tab(2)">3. Apuração</button><button data-t=3 onclick="tab(3)">4. Planejamento</button><button data-t=4 onclick="tab(4)">5. Imposto de renda</button><button data-t=6 onclick="tab(6)">6. Inconsistências do CNIS</button><button data-t=7 onclick="tab(7)">7. Glossário</button><button data-t=8 onclick="tab(8)">8. Como resolver</button><button data-t=10 onclick="tab(10)">9. Peças e requerimentos</button><button data-t=5 onclick="tab(5)">10. Relatório</button></nav>
 <div id=cliBar class=cliBar role=region aria-label="Cliente em atendimento"></div>
 <main>
 <section class=tab id=t0 hidden>
@@ -94,6 +102,12 @@ tr.ativo td{background:var(--hl)}.k b{font-variant-numeric:tabular-nums}
 <section class=tab id=t6 hidden><div class=card><h2>Apontamento de inconsistências do CNIS</h2><p class=mut>Combina os indicadores (siglas) lidos do texto do CNIS importado com as inconsistências apuradas pelos dados: vínculos sem remuneração, competências ausentes, intervalos sem registro, remunerações abaixo do mínimo ou acima do teto, vínculos sobrepostos e atividade antes da idade mínima. Ordenado por gravidade.</p><div id=incBox></div></div></section>
 <section class=tab id=t7 hidden><div class=card><h2>Glossário de siglas do CNIS</h2><p><label>Buscar <input id=glosQ placeholder="ex.: PEXT, extemporâneo, GFIP" style="width:280px" oninput="rGlos()"></label></p><div id=glosBox></div></div></section>
 <section class=tab id=t8 hidden><div class=card><h2>Como resolver cada problema do CNIS</h2><p class=mut>Para cada tipo de inconsistência: o que significa, base legal, documentos necessários, onde pedir a regularização e efeitos. Os itens que se aplicam ao CNIS carregado aparecem primeiro. Nomes de serviços do Meu INSS podem mudar; os marcados com ** devem ser conferidos no próprio aplicativo.</p></div><div id=guiaBox></div></section>
+<section class=tab id=t10 hidden><div class=card><h2>Peças e requerimentos para corrigir o CNIS</h2><p class=mut>Gera o documento adequado para corrigir ou ajustar os dados apontados na aba “Inconsistências do CNIS”: requerimento administrativo de acerto ao INSS, notificação ao empregador com modelo de declaração, recurso ao CRPS ou petição inicial (ação declaratória de tempo e salários de contribuição, ou concessão de aposentadoria com reafirmação da DER). O texto sai preenchido com os dados do cliente, dos vínculos e das competências e pode ser editado diretamente antes de imprimir, salvar em PDF ou baixar em Word. Campos entre colchetes, destacados, devem ser completados; trechos marcados com ** dependem de conferência em fonte oficial e devem ser revistos, com retirada da marca, antes do protocolo.</p><div id=pecaResumo></div></div>
+<div class=card><h3 style="margin-top:0">1. Inconsistências a tratar</h3><div id=pecaSel></div></div>
+<div class=card><h3 style="margin-top:0">2. Documento</h3><div id=pecaTipos></div></div>
+<div class=card><h3 style="margin-top:0">3. Dados para preenchimento</h3><div id=pecaForm class=formCad></div></div>
+<div class="card pecaPapel"><div class=pecaBarra><button class=p id=btnPecaGerar onclick="acao(this,pecaGerar,{ok:'Gerado'})">Gerar documento</button> <button onclick="acao(this,pecaImprimir,{ok:'Enviado à impressão'})">Imprimir ou salvar em PDF</button> <button id=btnPecaDocx onclick="acao(this,pecaBaixarDocx,{ok:'Baixado'})">Baixar Word (.docx)</button> <button onclick="acao(this,pecaCopiar,{ok:'Copiado'})">Copiar texto</button> <span id=pecaMsg class=mut role=status></span></div><div id=pecaAviso></div><div id=pecaDoc contenteditable=true role=textbox aria-multiline=true aria-label="Documento gerado, editável antes de exportar" spellcheck=true oninput="pecaEditou()"></div></div>
+<div class=card><h3 style="margin-top:0">Pontos a conferir antes do protocolo</h3><div id=pecaConf class=mut>Gere o documento para listar os trechos marcados com ** e os campos a preencher.</div></div></section>
 <section class=tab id=t5 hidden><div class=card><p><button class=p onclick="acao(this,copiar,{ok:'Copiado'})">Copiar relatório</button> <span id=msgCop class=mut role=status></span></p><div id=relBox></div></div></section>
 <p class=mut style="font-size:12px;margin-top:4px">** Ponto que depende de confirmação em fonte oficial (legislação, ato normativo ou publicação do órgão competente) antes de uso em parecer ou peça.</p></main>
 <script>
@@ -158,7 +172,7 @@ function parseCNIS(texto){
   if(!b){const ku=ur?key(+ur[2],+ur[1]):null;b=ku!=null&&ku<kHoje-3?dFim(ku):HOJE;obs=' (sem data fim no CNIS)';}
   let nome=sq[2].slice(0,ds[0].index).replace(/^[\d.\/-]+\s+/,'').replace(/\s+\d+\s*$/,'').replace(/\s*(Empregado|Contribuinte|Facultativo|Segurado|Benef).*$/i,'').trim();
   const ci=/Contribuinte Individual|Facultativo/i.test(ln);
-  if(b>=a)vinc.push({nome:(nome||'Vínculo '+sq[1]).slice(0,60)+obs,ini:a,fim:b,conta:true,tc:true,ci});}
+  if(b>=a)vinc.push({seq:+sq[1],nome:(nome||'Vínculo '+sq[1]).slice(0,60)+obs,ini:a,fim:b,conta:true,tc:true,ci});}
  if(!vinc.length)for(const ln of linhas){const ds=[...ln.matchAll(/\d{2}\/\d{2}\/\d{4}/g)].map(x=>x[0]);
   if(ds.length>=2){const a=parseData(ds[0]),b=parseData(ds[1]);if(a&&b&&b>=a&&a.getUTCFullYear()>1950)vinc.push({nome:'Vínculo '+(vinc.length+1),ini:a,fim:b,conta:true,tc:true});}}
  return {rem,vinc};
@@ -401,7 +415,7 @@ function validarEstado(o){if(!o||typeof o!=='object')throw new Error('conteúdo 
  const n={};n.sexo=o.sexo==='F'?'F':'M';n.nasc=parseISO(o.nasc);if(!n.nasc)throw new Error('data de nascimento inválida');
  if(!Array.isArray(o.vinc))throw new Error('lista de vínculos ausente');
  n.vinc=o.vinc.map((v,i)=>{const a=parseISO(v&&v.ini),b=parseISO(v&&v.fim);if(!a||!b)throw new Error('datas inválidas no vínculo '+(i+1));
-  return {nome:String(v.nome||'Vínculo '+(i+1)).slice(0,120),ini:a,fim:b,conta:v.conta!==false,tc:v.tc!==false,ci:!!v.ci};});
+  const o2={nome:String(v.nome||'Vínculo '+(i+1)).slice(0,120),ini:a,fim:b,conta:v.conta!==false,tc:v.tc!==false,ci:!!v.ci};if(Number.isInteger(+v.seq)&&+v.seq>0&&+v.seq<1000)o2.seq=+v.seq;return o2;});
  n.rem={};for(const [k,v] of Object.entries(o.rem||{})){const kk=+k,vv=+v;if(Number.isInteger(kk)&&kk>key(1900,1)&&kk<key(2100,1)&&isFinite(vv)&&vv>=0)n.rem[kk]=Math.min(vv,1e6);}
  if(Array.isArray(o.cens)&&o.cens.length&&o.cens.every(c=>c&&Array.isArray(c.trechos)))n.cens=o.cens;
  if(Array.isArray(o.extra))n.extra=o.extra.filter(e=>e&&kStr(e.ini)!=null);
@@ -555,6 +569,7 @@ function difCal(a,b){let y=b.getUTCFullYear()-a.getUTCFullYear(),m=b.getUTCMonth
  const pt=[];if(y)pt.push(plural(y,'ano','anos'));if(m)pt.push(plural(m,'mês','meses'));if(d||!pt.length)pt.push(plural(d,'dia','dias'));return pt.length>1?pt.slice(0,-1).join(', ')+' e '+pt[pt.length-1]:pt[0];}
 const mesAno=k=>['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][k%12]+'/'+Math.floor(k/12);
 const faixaK=(a,b)=>a===b?mesAno(a):mesAno(a)+' a '+mesAno(b);
+const faixaKs=(a,b)=>{const o=[];for(let k=a;k<=b;k++)o.push(k);return o;};
 function grupos(ks){const out=[];for(const k of ks.sort((a,b)=>a-b)){const l=out[out.length-1];if(l&&k===l[1]+1)l[1]=k;else out.push([k,k]);}return out;}
 // Composição do tempo por vínculo
 function composicao(c){return c.vinc.map(v=>{const k0=kDe(v.ini),k1=Math.min(kDe(v.fim),kHoje);let n=0,dd=0;
@@ -567,13 +582,13 @@ function lacunas(c){const out=[];const kLim=kHoje-2;const temRem=k=>c.rem[k]!=nu
  for(const v of c.vinc){const k0=kDe(v.ini),k1=Math.min(kDe(v.fim),kLim);const ks=[];let n=0;
   for(let k=k0;k<=k1;k++){cob.add(k);if(temRem(k))n++;else ks.push(k);}
   if(k1<k0)continue;
-  if(!n)out.push({k:k0,per:fd(v.ini)+' a '+fd(v.fim),ref:v.nome,meses:k1-k0+1,sit:'Vínculo sem remuneração lançada no CNIS'+(st.presume?' (presumida para tempo e carência)':''),prov:'Comprovar por CTPS, ficha de registro, RAIS ou eSocial e requerer a inclusão das remunerações (art. 29-A, § 2º, Lei 8.213/1991) **'});
-  else for(const [a,b] of grupos(ks))out.push({k:a,per:faixaK(a,b),ref:v.nome,meses:b-a+1,sit:'Competência(s) sem remuneração dentro do vínculo de '+fd(v.ini)+' a '+fd(v.fim)+(st.presume?' (presumida para tempo e carência)':''),prov:'Conferir folha de pagamento, CTPS, extrato do FGTS e eSocial/GFIP'});}
+  if(!n)out.push({k:k0,ks:faixaKs(k0,k1),v,per:fd(v.ini)+' a '+fd(v.fim),ref:v.nome,meses:k1-k0+1,sit:'Vínculo sem remuneração lançada no CNIS'+(st.presume?' (presumida para tempo e carência)':''),prov:'Comprovar por CTPS, ficha de registro, RAIS ou eSocial e requerer a inclusão das remunerações (art. 29-A, § 2º, Lei 8.213/1991) **'});
+  else for(const [a,b] of grupos(ks))out.push({k:a,ks:faixaKs(a,b),v,per:faixaK(a,b),ref:v.nome,meses:b-a+1,sit:'Competência(s) sem remuneração dentro do vínculo de '+fd(v.ini)+' a '+fd(v.fim)+(st.presume?' (presumida para tempo e carência)':''),prov:'Conferir folha de pagamento, CTPS, extrato do FGTS e eSocial/GFIP'});}
  const ks=Object.keys(c.rem).map(Number);const ini=Math.min(...c.vinc.map(v=>kDe(v.ini)),...(ks.length?ks:[kLim]));
  const sem=[];for(let k=ini;k<=kLim;k++)if(!cob.has(k)&&!temRem(k))sem.push(k);
- for(const [a,b] of grupos(sem))out.push({k:a,per:faixaK(a,b),ref:'Sem qualquer registro no CNIS',meses:b-a+1,sit:'Intervalo sem vínculo nem recolhimento',prov:'Verificar atividade como contribuinte individual (inclusive autônomo ou profissional liberal) ou vínculo não lançado'});
+ for(const [a,b] of grupos(sem))out.push({k:a,ks:faixaKs(a,b),per:faixaK(a,b),ref:'Sem qualquer registro no CNIS',meses:b-a+1,sit:'Intervalo sem vínculo nem recolhimento',prov:'Verificar atividade como contribuinte individual (inclusive autônomo ou profissional liberal) ou vínculo não lançado'});
  const baixo=ks.filter(k=>k<kHoje&&c.rem[k]<minEm(k)-0.005&&k>=key(2019,11));
- for(const [a,b] of grupos(baixo))out.push({k:a,per:faixaK(a,b),ref:'Remuneração abaixo do salário mínimo',meses:b-a+1,sit:'Competência não computável sem ajuste (art. 195, § 14, CF)',prov:'Complementar, utilizar excedente ou agrupar contribuições (art. 29 da EC 103/2019)'});
+ for(const [a,b] of grupos(baixo))out.push({k:a,ks:faixaKs(a,b),per:faixaK(a,b),ref:'Remuneração abaixo do salário mínimo',meses:b-a+1,sit:'Competência não computável sem ajuste (art. 195, § 14, CF)',prov:'Complementar, utilizar excedente ou agrupar contribuições (art. 29 da EC 103/2019)'});
  return out.sort((a,b)=>a.k-b.k);}
 function filiacao(c){const ks=Object.keys(c.rem).map(Number);const ds=c.vinc.map(v=>+v.ini);if(ks.length)ds.push(+dIni(Math.min(...ks)));return ds.length?new Date(Math.min(...ds)):null;}
 // Quadro explicativo das regras de transição
@@ -758,7 +773,7 @@ const GUIAS={
   onde:'Meu INSS, serviço de atualização/acerto de vínculos e remunerações ** ; empregador (retificação de GFIP ou eSocial); se não houver solução administrativa, ação judicial.',
   efe:'Uma vez incluídas, as remunerações entram na média (art. 26, EC 103/2019) e afastam a dúvida sobre o vínculo. Pedido feito antes ou no próprio requerimento do benefício evita revisão posterior (prazo decadencial de 10 anos, art. 103, Lei 8.213/1991).'},
  extemp:{t:'Vínculo ou remuneração extemporânea (PEXT, PREM-EXT, AEXT)',sig:'A informação foi prestada ao INSS fora do prazo legal. Fica pendente até ser comprovada; AEXT indica o resultado da análise (confirmado total ou parcialmente, ou não confirmado).',
-  base:'Art. 29-A, § 5º, Lei 8.213/1991; art. 19, Decreto 3.048/1999 **; art. 55, § 3º, Lei 8.213/1991 (início de prova material contemporânea).',
+  base:'Art. 29-A, §§ 3º e 4º, Lei 8.213/1991 (aceitação de dado extemporâneo condicionada à comprovação); art. 19, §§ 2º e 3º, e art. 19-B, caput e § 1º, Decreto 3.048/1999 (documentos contemporâneos); art. 55, § 3º, Lei 8.213/1991 (início de prova material contemporânea).',
   doc:'Documentos contemporâneos ao período: CTPS, livro ou ficha de registro, contracheques, recibos, extrato do FGTS, contrato social (para CI), notas fiscais ou RPA.',
   onde:'Meu INSS (acerto de vínculos e remunerações) ** ou no próprio requerimento do benefício; recurso ao CRPS se indeferido; Justiça Federal.',
   efe:'Comprovado o vínculo, a sigla passa a AEXT-VT ou AEXT-VP e o período é computado. Sem prova, o período pode ser excluído do cálculo.'},
@@ -817,36 +832,59 @@ const GUIAS={
  info:{t:'Indicadores informativos (IREC-INDPEND, IREM-INDPEND e outros)',sig:'Avisam que há detalhamento ou pendência em competências ou remunerações; não são, por si, um problema.',base:'Anexo V da Portaria DIRBEN/INSS nº 990/2022.',
   doc:'Extrato completo do CNIS com detalhamento das remunerações.',onde:'Meu INSS (extrato detalhado) ** para identificar a pendência específica.',efe:'Tratar conforme o indicador de pendência associado.'}};
 // Leitura dos indicadores no texto importado
-function indicadoresTexto(txt){const out=[];if(!txt)return out;let vinc='';
+function indicadoresTexto(txt){const out=[];if(!txt)return out;let vinc='',seq=null;
  for(const ln0 of txt.split('\n')){const ln=ln0.trim();if(!ln)continue;
-  if(/\d{2}\/\d{2}\/\d{4}/.test(ln)&&!/^\d{2}\/\d{4}\b/.test(ln))vinc=ln.replace(/\s+/g,' ').slice(0,90);
+  if(/\d{2}\/\d{2}\/\d{4}/.test(ln)&&!/^\d{2}\/\d{4}\b/.test(ln)){vinc=ln.replace(/\s+/g,' ').slice(0,90);const q=/^(\d{1,3})\s+\d{3}\.\d{5}\.\d{2}-\d\s/.exec(ln);seq=q?+q[1]:null;}
   const re=/\b([PIAN][A-Z0-9]{1,}(?:[-_][A-Z0-9]+)*)\b/g;let m;
   while((m=re.exec(ln))){const raw=m[1];const k=INDN[normInd(raw)];
    const desconhecido=!k&&raw.includes('-')&&/^[PIA]/.test(raw)&&raw.length>=5&&!/^(PIS|PASEP)/.test(raw);
    if(!k&&!desconhecido)continue;
    const ehVinc=/\d{2}\/\d{2}\/\d{4}/.test(ln)&&!/^\d{2}\/\d{4}\b/.test(ln);const antes=ln.slice(0,m.index);const cs=ehVinc?[]:[...antes.matchAll(/(?<![\/\d])(\d{2})\/(\d{4})(?![\/\d])/g)];const comp=cs.length?cs[cs.length-1][0]:'';
-   out.push({cod:k||raw,ok:!!k,comp,vinc,linha:ln.slice(0,120)});}}
+   out.push({cod:k||raw,ok:!!k,comp,vinc,seq,linha:ln.slice(0,120)});}}
  return out;}
 function sobreposicoes(c){const vs=c.vinc.filter(v=>v.conta);const out=[];
  for(let i=0;i<vs.length;i++)for(let j=i+1;j<vs.length;j++){const a=Math.max(+vs[i].ini,+vs[j].ini),b=Math.min(+vs[i].fim,+vs[j].fim);if(b>=a&&b-a>=27*864e5)out.push({a:vs[i],b:vs[j],ini:new Date(a),fim:new Date(b)});}
  return out;}
+// Competência (mês/ano) e vínculo exatos de cada inconsistência: ks = chaves das competências afetadas; vincs = vínculos envolvidos.
+const mmaa=k=>String(k%12+1).padStart(2,'0')+'/'+Math.floor(k/12);
+function compsTxt(ks){if(!ks||!ks.length)return '';return grupos([...new Set(ks)]).map(([a,b])=>a===b?mmaa(a):mmaa(a)+' a '+mmaa(b)).join('; ');}
+const vincNome=v=>String(v.nome||'').replace(/\s*\(sem data fim no CNIS\)$/,'');
+const vincRot=v=>(v.seq?'Seq. '+v.seq+' – ':'')+vincNome(v)+' ('+fd(v.ini)+' a '+fd(v.fim)+')';
+function vincsEm(c,ks){const s=[...new Set(ks)];return c.vinc.filter(v=>{const k0=kDe(v.ini),k1=kDe(v.fim);return s.some(k=>k>=k0&&k<=k1);});}
+function vincDoIndicador(c,x){if(x.seq){const v=c.vinc.find(v=>v.seq===x.seq);if(v)return v;}
+ const d=/(\d{2}\/\d{2}\/\d{4})/.exec(x.vinc||'');if(d){const dt=parseData(d[1]);if(dt){const v=c.vinc.find(v=>v.ini&&+v.ini===+dt);if(v)return v;}}return null;}
 function inconsistencias(c){const L=[];const txt=$('#txt')?$('#txt').value:'';
- for(const x of indicadoresTexto(txt)){const d=IND[x.cod];L.push({orig:'Indicador do CNIS',cod:x.cod,desc:d?d[0]:'Indicador não catalogado nesta ferramenta; consultar o Anexo V da Portaria DIRBEN/INSS nº 990/2022 **',grav:d?d[2]:'media',guia:d?d[1]:'info',vinc:x.vinc,comp:x.comp});}
+ for(const x of indicadoresTexto(txt)){const d=IND[x.cod];const v=vincDoIndicador(c,x);let ks=[],escopo='';
+  const m=/(\d{2})\/(\d{4})/.exec(x.comp||'');
+  if(m){ks=[key(+m[2],+m[1])];escopo='competência indicada no extrato';}
+  else if(v&&+v.fim>=+v.ini){ks=faixaKs(kDe(v.ini),Math.min(kDe(v.fim),kHoje));escopo='indicador do vínculo: todo o período';}
+  const vr=v?vincRot(v):x.vinc;const ex=m&&L.find(y=>y.orig==='Indicador do CNIS'&&y.cod===x.cod&&y.vinc===vr&&y.escopo===escopo);if(ex){ex.ks.push(...ks);continue;}
+  L.push({orig:'Indicador do CNIS',cod:x.cod,desc:d?d[0]:'Indicador não catalogado nesta ferramenta; consultar o Anexo V da Portaria DIRBEN/INSS nº 990/2022 **',grav:d?d[2]:'media',guia:d?d[1]:'info',vinc:vr,comp:x.comp,ks,vincs:v?[v]:[],escopo});}
  for(const l of lacunas(c)){const g=/Vínculo sem|dentro do vínculo/.test(l.sit)?'semrem':/abaixo do salário/.test(l.ref)?'minimo':'semregistro';
-  L.push({orig:'Apuração',cod:g==='semrem'?'Sem remuneração':g==='minimo'?'Abaixo do mínimo':'Sem registro',desc:l.sit,grav:g==='semregistro'?'media':'alta',guia:g,vinc:l.ref,comp:l.per});}
- for(const v of c.vinc)if(v.ini&&v.fim&&+v.fim<+v.ini)L.push({orig:'Apuração',cod:'Datas invertidas',desc:`Vínculo com data fim (${fd(v.fim)}) anterior à data de início (${fd(v.ini)}); desconsiderado no tempo até a correção`,grav:'alta',guia:'datas',vinc:v.nome,comp:''});
- for(const s of sobreposicoes(c))L.push({orig:'Apuração',cod:'Sobreposição',desc:`Vínculos concomitantes de ${fd(s.ini)} a ${fd(s.fim)}`,grav:'baixa',guia:'sobrep',vinc:s.a.nome+' × '+s.b.nome,comp:''});
+  const ks=l.ks||[];const vs=l.v?[l.v]:g==='minimo'?vincsEm(c,ks):[];let desc=l.sit;
+  if(g==='semregistro'&&ks.length){const ant=c.vinc.filter(v=>v.fim&&kDe(v.fim)<ks[0]).sort((a,b)=>b.fim-a.fim)[0],dep=c.vinc.filter(v=>v.ini&&kDe(v.ini)>ks[ks.length-1]).sort((a,b)=>a.ini-b.ini)[0];
+   if(ant||dep)desc+=' (entre '+(ant?'o término de '+esc(vincRot(ant)):'o início da filiação')+' e '+(dep?'o início de '+esc(vincRot(dep)):'a data atual')+')';}
+  L.push({orig:'Apuração',cod:g==='semrem'?'Sem remuneração':g==='minimo'?'Abaixo do mínimo':'Sem registro',desc,grav:g==='semregistro'?'media':'alta',guia:g,
+   vinc:g==='minimo'&&vs.length?vs.map(vincNome).join(' / '):l.ref,comp:l.per,ks,vincs:vs,escopo:g==='semrem'&&l.v&&ks.length===kDe(l.v.fim)-kDe(l.v.ini)+1?'todo o vínculo':''});}
+ for(const v of c.vinc)if(v.ini&&v.fim&&+v.fim<+v.ini)L.push({orig:'Apuração',cod:'Datas invertidas',desc:`Vínculo com data fim (${fd(v.fim)}) anterior à data de início (${fd(v.ini)}); desconsiderado no tempo até a correção`,grav:'alta',guia:'datas',vinc:v.nome,comp:'início '+mmaa(kDe(v.ini))+' · fim '+mmaa(kDe(v.fim)),ks:[],vincs:[v],escopo:'datas do vínculo'});
+ for(const s of sobreposicoes(c))L.push({orig:'Apuração',cod:'Sobreposição',desc:`Vínculos concomitantes de ${fd(s.ini)} a ${fd(s.fim)}`,grav:'baixa',guia:'sobrep',vinc:s.a.nome+' × '+s.b.nome,comp:'',ks:faixaKs(kDe(s.ini),kDe(s.fim)),vincs:[s.a,s.b]});
  const ks=Object.keys(c.rem).map(Number);
- const acima=ks.filter(k=>c.rem[k]>tetoEm(k)+0.01);for(const [a,b] of grupos(acima))L.push({orig:'Apuração',cod:'Acima do teto',desc:'Remuneração superior ao teto da época; o cálculo considera o teto',grav:'baixa',guia:'teto',vinc:'',comp:faixaK(a,b)});
+ const acima=ks.filter(k=>c.rem[k]>tetoEm(k)+0.01);for(const [a,b] of grupos(acima)){const kk=faixaKs(a,b),vs=vincsEm(c,kk);L.push({orig:'Apuração',cod:'Acima do teto',desc:'Remuneração superior ao teto da época; o cálculo considera o teto',grav:'baixa',guia:'teto',vinc:vs.map(vincNome).join(' / '),comp:faixaK(a,b),ks:kk,vincs:vs});}
  const minK=kDe(new Date(Date.UTC(c.nasc.getUTCFullYear()+14,c.nasc.getUTCMonth(),c.nasc.getUTCDate())));
- const cedo=ks.filter(k=>k<minK);if(cedo.length)L.push({orig:'Apuração',cod:'Idade mínima',desc:'Remuneração antes dos 14 anos de idade (verificar data de nascimento ou trabalho infantil)',grav:'alta',guia:'idade',vinc:'',comp:grupos(cedo).map(([a,b])=>faixaK(a,b)).join(', ')});
- const ord={alta:0,media:1,baixa:2};return L.sort((a,b)=>ord[a.grav]-ord[b.grav]);}
+ const cedo=ks.filter(k=>k<minK);if(cedo.length){const vs=vincsEm(c,cedo);L.push({orig:'Apuração',cod:'Idade mínima',desc:'Remuneração antes dos 14 anos de idade (verificar data de nascimento ou trabalho infantil)',grav:'alta',guia:'idade',vinc:vs.map(vincNome).join(' / '),comp:grupos(cedo).map(([a,b])=>faixaK(a,b)).join(', '),ks:cedo,vincs:vs});}
+ for(const x of L){x.ks=[...new Set(x.ks||[])].sort((a,b)=>a-b);x.nComp=x.ks.length;x.comp=compsTxt(x.ks)||x.comp||'';
+  x.chave=[x.guia,x.cod,x.comp,x.vinc].join('|');}
+ const ord={alta:0,media:1,baixa:2};return L.sort((a,b)=>ord[a.grav]-ord[b.grav]||(a.ks[0]??1e9)-(b.ks[0]??1e9));}
 function htmlInconsist(c){const L=inconsistencias(c);const n={alta:0,media:0,baixa:0};L.forEach(x=>n[x.grav]++);
- const txt=$('#txt')?$('#txt').value.trim():'';
- let h=`<div class=kp>${[['Gravidade alta',n.alta],['Gravidade média',n.media],['Informativas',n.baixa],['Indicadores lidos do texto',L.filter(x=>x.orig==='Indicador do CNIS').length]].map(([a,b])=>`<div class=k><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
+ const txt=$('#txt')?$('#txt').value.trim():'';const nk=new Set(L.flatMap(x=>x.guia==='teto'||x.guia==='sobrep'?[]:x.ks)).size;
+ let h=`<div class=kp>${[['Gravidade alta',n.alta],['Gravidade média',n.media],['Informativas',n.baixa],['Indicadores lidos do texto',L.filter(x=>x.orig==='Indicador do CNIS').length],['Competências com pendência',nk]].map(([a,b])=>`<div class=k><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
  if(!txt)h+='<p class=mut>Nenhum texto de CNIS carregado: os indicadores (siglas) não puderam ser lidos. Importe o PDF ou cole o texto na aba Dados. Os apontamentos abaixo vêm apenas da apuração dos vínculos e remunerações.</p>';
  if(!L.length)return h+'<p>Nenhuma inconsistência identificada.</p>';
- return h+'<div class=sc><table><tr><th>Gravidade</th><th>Indicador / tipo</th><th>Descrição</th><th>Vínculo / referência</th><th>Competência / período</th><th>Como resolver</th></tr>'+L.map(x=>`<tr><td><span class="gv gv-${x.grav}">${GRAV[x.grav]}</span></td><td><b>${esc(x.cod)}</b><br><span class=mut>${x.orig}</span></td><td>${x.desc}</td><td>${esc(x.vinc||'—')}</td><td>${esc(x.comp||'—')}</td><td><button onclick="irGuia('${x.guia}')">Ver orientação</button></td></tr>`).join('')+'</table></div>';}
+ const cel=x=>{if(!x.comp)return '—';const vs=x.ks.slice(0,24).filter(k=>c.rem[k]!=null&&(x.guia==='minimo'||x.guia==='teto'||x.orig==='Indicador do CNIS'));
+  return `<b>${esc(x.comp)}</b>${x.nComp?`<br><span class=mut>${plural(x.nComp,'competência','competências')}${x.escopo?' · '+esc(x.escopo):''}</span>`:x.escopo?`<br><span class=mut>${esc(x.escopo)}</span>`:''}`
+   +(vs.length?`<br><span class=mut>Valor no CNIS: ${vs.map(k=>mmaa(k)+' '+brl(c.rem[k])).join('; ')}${x.ks.length>24?'…':''}</span>`:'');};
+ return h+'<p class=mut>Cada linha indica a competência (mês/ano) e o vínculo exatos do problema. “Gerar peça” leva o apontamento à aba “Peças e requerimentos”, com o documento adequado já sugerido.</p><div class=sc><table><tr><th>Gravidade</th><th>Indicador / tipo</th><th>Descrição</th><th>Vínculo</th><th>Competência(s) com problema</th><th>Providências</th></tr>'
+  +L.map((x,i)=>`<tr><td><span class="gv gv-${x.grav}">${GRAV[x.grav]}</span></td><td><b>${esc(x.cod)}</b><br><span class=mut>${x.orig}</span></td><td>${x.desc}</td><td>${esc(x.vinc||'—')}</td><td>${cel(x)}</td><td class=acoes><button onclick="irGuia('${x.guia}')">Ver orientação</button>${x.guia==='teto'?'':` <button onclick="pecaDe(${i})">Gerar peça</button>`}</td></tr>`).join('')+'</table></div>';}
 function irGuia(g){tab(8);setTimeout(()=>{const el=document.getElementById('guia-'+g);if(el){el.scrollIntoView({behavior:'smooth'});el.classList.add('realce');setTimeout(()=>el.classList.remove('realce'),2000);}},50);}
 function rGlos(){const q=($('#glosQ').value||'').trim().toUpperCase();const pres=new Set(indicadoresTexto($('#txt').value).map(x=>x.cod));
  const itens=[...Object.entries(IND).map(([k,v])=>({k,d:v[0],tipo:k[0]==='P'||k==='NDET'?'Pendência':k[0]==='I'?'Alerta':'Acerto',g:v[1]})),...TERMOS.map(([k,d])=>({k,d,tipo:'Termo'}))]
@@ -855,6 +893,325 @@ function rGlos(){const q=($('#glosQ').value||'').trim().toUpperCase();const pres
 function rGuias(){const usados=new Set(inconsistencias(C()).map(x=>x.guia));
  $('#guiaBox').innerHTML=Object.entries(GUIAS).sort((a,b)=>(usados.has(b[0])-usados.has(a[0]))).map(([k,g])=>`<div class="card guia" id="guia-${k}"><h3>${g.t}${usados.has(k)?' <span class="gv gv-alta">aplica-se ao CNIS carregado</span>':''}</h3>
  <p><b>O que significa.</b> ${g.sig}</p><p><b>Base legal.</b> ${g.base}</p><p><b>Documentos.</b> ${g.doc}</p><p><b>Onde pedir.</b> ${g.onde}</p><p><b>Efeitos e prazos.</b> ${g.efe}</p></div>`).join('');}
+// ---------- Peças e requerimentos para corrigir o CNIS (aba 9) ----------
+// Gera requerimento ao INSS, notificação ao empregador, recurso ao CRPS e petições iniciais a partir das inconsistências
+// selecionadas e dos dados do cliente. O texto é editável (contenteditable) e exportável para impressão/PDF e Word (.docx).
+// Base legal conferida em 08/12/2026 no texto compilado do Planalto: Lei 8.213/1991, art. 29-A (caput e §§ 1º a 5º);
+// Decreto 3.048/1999, arts. 19 (caput e §§ 1º a 3º) e 19-B (caput e §§ 1º a 5º e 7º); Lei 10.259/2001, art. 3º.
+// Os demais dispositivos e todos os precedentes levam ** (conferir em fonte oficial antes do protocolo).
+const CHAVE_PECA='prevPecas';
+let PEC={dados:{nacio:'brasileiro(a)',juizo:'jef',grat:true,concil:'nao'},sel:[],tipo:'req',html:'',editado:false,cli:null};
+let _pecaIni=false,_pecaT=null;
+const TIPOS={
+ req:{t:'Requerimento administrativo de acerto do CNIS (INSS)',quando:'Primeira providência para incluir, excluir, retificar ou validar vínculos, remunerações e contribuições (art. 29-A, § 2º, Lei 8.213/1991; art. 19, § 1º, Decreto 3.048/1999). Protocolo pelo Meu INSS ou na agência.'},
+ emp:{t:'Notificação ao empregador, com modelo de declaração',quando:'Quando o erro tem origem nas informações prestadas pelo empregador (GFIP/eSocial): pede a retificação e os documentos que instruirão o pedido ao INSS (art. 19-B, §§ 4º e 5º, Decreto 3.048/1999).'},
+ rec:{t:'Recurso ordinário ao CRPS',quando:'Quando o INSS indeferiu o acerto do CNIS ou o benefício por não reconhecer os períodos ou salários. Prazo de 30 dias da ciência (art. 305, § 1º, Decreto 3.048/1999) **.'},
+ dec:{t:'Petição inicial: ação declaratória de tempo e salários de contribuição',quando:'Após o indeferimento administrativo, para que a Justiça Federal declare os períodos e salários e condene o INSS a averbá-los e a retificar o CNIS.'},
+ apo:{t:'Petição inicial: concessão de aposentadoria com reconhecimento de períodos e reafirmação da DER',quando:'Quando a aposentadoria foi indeferida e, computados os períodos e salários corretos (ou reafirmada a DER), os requisitos estão cumpridos.'}};
+// Fundamentos e pedidos por tipo de inconsistência (chaves de GUIAS). dir = fundamento; ped = pedido administrativo;
+// pj = pedido judicial; curto = providência no quadro; emp = origem habitual nas informações do empregador.
+const PG={
+ semrem:{emp:1,curto:'Inclusão das remunerações',
+  dir:'Tratando-se de segurado empregado, a ausência de remunerações no CNIS não pode prejudicá-lo: o desconto da contribuição presume-se feito oportuna e regularmente pela empresa a isso obrigada (art. 33, § 5º, da Lei 8.212/1991) **, e, no cálculo do benefício, computam-se os salários de contribuição dos meses de contribuições devidas, ainda que não recolhidas pela empresa (art. 34, I, da Lei 8.213/1991) **. Havendo dúvida sobre vínculo sem informações de remunerações e contribuições, cabe ao INSS exigir os documentos que serviram de base à anotação (art. 29-A, § 5º, da Lei 8.213/1991), exigência atendida pela documentação ora apresentada. A CTPS sem defeito formal goza de presunção relativa de veracidade, ainda que o vínculo não conste do CNIS (Súmula 75 da TNU) **.',
+  ped:'a inclusão, no CNIS, das remunerações das competências indicadas, com base nos documentos apresentados, e o seu cômputo para tempo de contribuição, carência e cálculo do salário de benefício',
+  pj:'declarar o vínculo e os salários de contribuição das competências indicadas, conforme a prova dos autos, e condenar o INSS a incluí-los no CNIS e a computá-los para tempo de contribuição, carência e cálculo do salário de benefício'},
+ extemp:{emp:1,curto:'Validação da informação extemporânea',
+  dir:'As informações inseridas extemporaneamente no CNIS, inclusive retificações, têm a aceitação condicionada à comprovação dos dados (art. 29-A, §§ 3º e 4º, da Lei 8.213/1991; art. 19, §§ 2º e 3º, do Decreto 3.048/1999), comprovação que se faz pelos documentos contemporâneos anexos (art. 19-B, caput e § 1º, do Decreto 3.048/1999).',
+  ped:'a validação das informações extemporâneas das competências indicadas, com a retirada do indicador de pendência e o cômputo do período e das remunerações para todos os fins',
+  pj:'declarar a validade do vínculo e das remunerações informados extemporaneamente nas competências indicadas e condenar o INSS a computá-los para todos os fins, com a retirada do indicador de pendência do CNIS'},
+ minimo:{curto:'Ajuste ao salário mínimo (art. 29 da EC 103/2019) ou retificação do valor',
+  dir:'Desde a Emenda Constitucional 103/2019, somente se computa a competência cujo salário de contribuição seja igual ou superior ao limite mínimo (art. 195, § 14, da Constituição). Até a edição da lei ali prevista, o segurado pode complementar a contribuição (art. 29, I, da EC 103/2019), utilizar o excedente de outra competência (art. 29, II) ou agrupar contribuições inferiores ao mínimo (art. 29, III), ajustes realizáveis ao longo do mesmo ano civil (art. 29, parágrafo único) **. Se a remuneração efetivamente paga foi superior à informada, cabe a retificação do valor com base nos documentos de pagamento (art. 29-A, § 2º, da Lei 8.213/1991).',
+  ped:'o processamento do ajuste cabível às competências indicadas (complementação, utilização do excedente ou agrupamento, nos termos do art. 29 da EC 103/2019), com a emissão do documento de arrecadação da complementação, ou, comprovada remuneração superior à informada, a retificação do salário de contribuição',
+  pj:'declarar os salários de contribuição efetivamente pagos nas competências indicadas, comprovados nos autos, ou reconhecer o direito ao ajuste do art. 29 da EC 103/2019, condenando o INSS a computar essas competências para todos os fins'},
+ fbr:{curto:'Validação do facultativo de baixa renda ou complementação',
+  dir:'A alíquota de 5% do segurado facultativo sem renda própria, dedicado exclusivamente ao trabalho doméstico na própria residência e pertencente a família de baixa renda, depende da inscrição da família no CadÚnico com renda mensal de até dois salários mínimos (art. 21, § 2º, II, “b”, e § 4º, da Lei 8.212/1991). Não validado o recolhimento, admite-se a complementação da diferença, acrescida de juros (art. 21, § 3º, da Lei 8.212/1991) **.',
+  ped:'a validação dos recolhimentos como facultativo de baixa renda nas competências indicadas, à vista da inscrição no CadÚnico, ou, subsidiariamente, a emissão de guia para complementação',
+  pj:'declarar válidos os recolhimentos de facultativo de baixa renda nas competências indicadas e condenar o INSS a computá-los'},
+ facult:{curto:'Reenquadramento ou restituição',
+  dir:'Somente pode filiar-se como facultativo quem não exerce atividade que o enquadre como segurado obrigatório (art. 13, c/c art. 11, da Lei 8.213/1991). O recolhimento indevido comporta restituição ou compensação (art. 89 da Lei 8.212/1991) ** ou, conforme o caso, o aproveitamento na categoria correta.',
+  ped:'a análise dos recolhimentos das competências indicadas, com o reconhecimento da categoria correta e o aproveitamento das contribuições ou, não sendo possível, a indicação do procedimento de restituição',
+  pj:'declarar a situação contributiva correta nas competências indicadas e condenar o INSS a computar as contribuições na categoria devida'},
+ datas:{emp:1,curto:'Retificação das datas do vínculo',
+  dir:'Os documentos contemporâneos devem indicar as datas de início e fim da atividade (art. 19-B, caput, do Decreto 3.048/1999). As datas constantes da CTPS, do termo de rescisão e da ficha de registro demonstram o período correto do vínculo, impondo a retificação do CNIS (art. 29-A, § 2º, da Lei 8.213/1991) e a vinculação das remunerações ao período efetivamente trabalhado.',
+  ped:'a retificação das datas de início e/ou de término do vínculo e a vinculação das remunerações das competências indicadas ao vínculo correto',
+  pj:'declarar as datas corretas de início e de término do vínculo e condenar o INSS a retificá-las no CNIS, computando as remunerações das competências indicadas'},
+ irregular:{curto:'Afastamento do indicador de irregularidade',
+  dir:'O indicador de irregularidade não dispensa o devido processo administrativo, com contraditório e ampla defesa (art. 5º, LV, da Constituição). Havendo dúvida sobre a regularidade do vínculo, a lei prevê a exigência dos documentos que embasaram a anotação (art. 29-A, § 5º, da Lei 8.213/1991), e a prova contemporânea ora produzida demonstra a efetiva prestação do trabalho (art. 19-B, caput e § 1º, do Decreto 3.048/1999).',
+  ped:'o afastamento do indicador de irregularidade e o cômputo do vínculo nas competências indicadas, à vista da prova apresentada',
+  pj:'declarar a regularidade do vínculo nas competências indicadas e condenar o INSS a computá-lo para todos os fins'},
+ trabalhista:{emp:1,curto:'Inclusão dos reflexos da reclamatória trabalhista',
+  dir:'O vínculo e as remunerações reconhecidos em reclamação trabalhista servem como início de prova material quando a decisão estiver fundada em elementos contemporâneos aos fatos (art. 55, § 3º, da Lei 8.213/1991; STJ, PUIL 293/PR) **.',
+  ped:'a inclusão, no CNIS, do vínculo e das remunerações reconhecidos na reclamação trabalhista, com base na cópia integral do processo',
+  pj:'declarar o vínculo e os salários de contribuição reconhecidos na Justiça do Trabalho, nas competências indicadas, e condenar o INSS a computá-los'},
+ especial:{emp:1,curto:'Reconhecimento de tempo especial',
+  dir:'A exposição a agentes nocivos comprova-se por formulário emitido pela empresa com base em laudo técnico (art. 58, §§ 1º e 4º, da Lei 8.213/1991), e a conversão do tempo especial em comum é admitida para o período trabalhado até 13/11/2019 (art. 25, § 2º, da EC 103/2019) **.',
+  ped:'o reconhecimento da natureza especial do período indicado, à vista do PPP e do LTCAT, e a sua conversão em tempo comum até 13/11/2019',
+  pj:'declarar especial o período indicado e condenar o INSS a averbá-lo, com conversão em tempo comum até 13/11/2019'},
+ simplificado:{curto:'Complementação da alíquota',
+  dir:'As contribuições do plano simplificado (11% ou 5%) não contam para as regras que exigem tempo de contribuição, salvo complementação da diferença, acrescida de juros (art. 21, §§ 2º e 3º, da Lei 8.212/1991) **.',
+  ped:'a emissão de guia para complementação das competências indicadas, para cômputo nas regras que exigem tempo de contribuição',
+  pj:'reconhecer o direito à complementação das competências indicadas e ao seu cômputo após o recolhimento'},
+ domestico:{emp:1,curto:'Vinculação dos recolhimentos domésticos',
+  dir:'Desde a Lei Complementar 150/2015, o empregador doméstico recolhe as contribuições pelo regime unificado do eSocial **; comprovado o vínculo doméstico, cabe a vinculação dos recolhimentos ao vínculo correspondente (art. 29-A, § 2º, da Lei 8.213/1991).',
+  ped:'o reconhecimento do vínculo doméstico e a vinculação dos recolhimentos das competências indicadas',
+  pj:'declarar o vínculo doméstico e condenar o INSS a computar os recolhimentos das competências indicadas'},
+ idade:{curto:'Correção cadastral ou reconhecimento do trabalho precoce',
+  dir:'A Constituição proíbe o trabalho de menores de dezesseis anos, salvo na condição de aprendiz, a partir de quatorze (art. 7º, XXXIII), norma protetiva que não deve ser invocada em prejuízo do trabalhador quando comprovado o trabalho **. Tratando-se de erro na data de nascimento, a retificação cadastral resolve a pendência (art. 29-A, § 2º, da Lei 8.213/1991).',
+  ped:'a correção da data de nascimento no cadastro ou, comprovado o trabalho, o cômputo das competências indicadas',
+  pj:'declarar o trabalho nas competências indicadas e condenar o INSS a computá-las'},
+ cadastro:{curto:'Correção cadastral ou unificação de NIT',
+  dir:'Divergências de dados cadastrais e de NIT corrigem-se mediante documentos de identificação (art. 29-A, § 2º, da Lei 8.213/1991; art. 19, § 1º, do Decreto 3.048/1999), com a vinculação de todos os registros ao NIT correto.',
+  ped:'a correção dos dados cadastrais e, sendo o caso, a unificação dos NITs, com a vinculação dos registros das competências indicadas',
+  pj:'condenar o INSS a corrigir o cadastro e a vincular à parte autora os registros das competências indicadas'},
+ empregador:{emp:1,curto:'Correção da identificação do empregador',
+  dir:'A irregularidade cadastral do empregador não pode prejudicar o segurado que comprova o vínculo; identificado corretamente o empregador, impõe-se a retificação do CNIS (art. 29-A, § 2º, da Lei 8.213/1991).',
+  ped:'a correção da identificação do empregador e a validação do vínculo nas competências indicadas',
+  pj:'declarar o vínculo com o empregador corretamente identificado e condenar o INSS a computá-lo'},
+ especialrural:{curto:'Ratificação do período de segurado especial',
+  dir:'O período de segurado especial (art. 11, VII, da Lei 8.213/1991) comprova-se por autodeclaração ratificada por informações de bases governamentais e documentos (art. 38-B da Lei 8.213/1991) **, observado o início de prova material contemporânea (art. 55, § 3º, da Lei 8.213/1991).',
+  ped:'a ratificação do período de segurado especial indicado, com base na autodeclaração e nos documentos apresentados',
+  pj:'declarar o exercício de atividade como segurado especial no período indicado e condenar o INSS a averbá-lo'},
+ rpps:{curto:'Averbação de Certidão de Tempo de Contribuição',
+  dir:'O tempo prestado em regime próprio é computado no Regime Geral por contagem recíproca, mediante certidão de tempo de contribuição (art. 201, § 9º, da Constituição; arts. 94 e 96 da Lei 8.213/1991).',
+  ped:'a averbação da Certidão de Tempo de Contribuição anexa, referente ao período indicado',
+  pj:'condenar o INSS a averbar o período certificado pelo regime próprio'},
+ mandato:{curto:'Regularização do mandato eletivo',
+  dir:'O período de mandato eletivo de 1998 a 2004 depende de opção e complementação das contribuições, conforme a normativa do INSS (Anexo V da Portaria DIRBEN/INSS nº 990/2022) **.',
+  ped:'a regularização das contribuições do mandato eletivo nas competências indicadas',
+  pj:'declarar o período de mandato eletivo e condenar o INSS a computá-lo após a regularização'},
+ sobrep:{curto:'Soma dos salários concomitantes ou correção de datas',
+  dir:'No exercício de atividades concomitantes, o salário de contribuição corresponde à soma das remunerações, respeitado o teto (art. 32 da Lei 8.213/1991, na redação da Lei 13.846/2019 **; art. 28, § 5º, da Lei 8.212/1991), sem contagem do tempo em dobro.',
+  ped:'a manutenção dos vínculos concomitantes e a soma dos salários de contribuição, respeitado o teto, ou, havendo erro de datas, a sua retificação',
+  pj:'declarar os vínculos concomitantes e condenar o INSS a somar os salários de contribuição, respeitado o teto'},
+ semregistro:{curto:'Reconhecimento do período ou indenização',
+  dir:'O período não registrado no CNIS pode ser comprovado por início de prova material contemporânea (art. 55, § 3º, da Lei 8.213/1991). Tratando-se de contribuinte individual, admite-se a indenização das contribuições do período comprovado (art. 45-A da Lei 8.212/1991), que conta para tempo de contribuição, mas não para carência quando recolhida em atraso (art. 27, II, da Lei 8.213/1991).',
+  ped:'o reconhecimento do período indicado, à vista da prova apresentada, ou, tratando-se de contribuinte individual, o cálculo da indenização (art. 45-A da Lei 8.212/1991)',
+  pj:'declarar o exercício de atividade no período indicado e condenar o INSS a averbá-lo, observada, para contribuinte individual, a indenização do art. 45-A da Lei 8.212/1991'},
+ info:{curto:'Detalhamento da pendência',
+  dir:'Os indicadores informativos remetem ao detalhamento das competências no extrato (Anexo V da Portaria DIRBEN/INSS nº 990/2022) **.',
+  ped:'o detalhamento e a regularização das pendências associadas às competências indicadas',
+  pj:'condenar o INSS a regularizar as pendências das competências indicadas'}};
+const PCAMPOS=[
+ ['seg','Segurado(a)',[['nome','Nome completo',260],['nacio','Nacionalidade',130],['civil','Estado civil',130],['prof','Profissão',170],['rg','RG e órgão emissor',150],['cpf','CPF',140],['nit','NIT/PIS/PASEP',140],['nasc','Data de nascimento',150,'date'],['mae','Nome da mãe',260],['end','Endereço (logradouro, nº, bairro)',320],['cid','Cidade/UF',170],['cep','CEP',100],['email','E-mail',220]]],
+ ['adv','Advogado(a)',[['adv','Nome',240],['oab','OAB (nº/UF)',130],['advEnd','Endereço profissional',320],['advEmail','E-mail',220],['local','Local da assinatura (cidade/UF)',200]]],
+ ['inss','Processo administrativo',[['aps','Agência do INSS (APS) ou cidade',220],['nb','NB ou nº do requerimento',170],['especie','Benefício requerido',220],['der','DER (entrada do requerimento)',150,'date'],['indef','Ciência do indeferimento',150,'date'],['prot','Protocolo do pedido de acerto do CNIS',200],['motivo','Motivo do indeferimento (resumo)',320]]],
+ ['emp','Empregador (para a notificação)',[['empNome','Razão social ou nome',260],['empCnpj','CNPJ/CPF',160],['empEnd','Endereço',320]]],
+ ['jud','Ação judicial',[['juizo','Órgão',0,'sel',[['jef','Juizado Especial Federal Cível'],['vara','Vara Federal (procedimento comum)']]],['subsecao','Subseção judiciária (cidade/UF)',220],['valor','Valor da causa (R$)',140],['concil','Audiência de conciliação',0,'sel',[['nao','Sem interesse'],['sim','Com interesse']]],['grat','Pedir gratuidade da justiça',0,'chk'],['tutela','Pedir tutela de urgência (aposentadoria)',0,'chk']]]];
+// ---- estado e persistência (mesma opção "Guardar automaticamente"; dados pessoais apenas neste navegador, art. 46 da Lei 13.709/2018) ----
+function pecaLimpa(html){const t=document.createElement('template');t.innerHTML=String(html||'');
+ t.content.querySelectorAll('script,style,iframe,object,embed,link,meta,img,svg,form,input,button').forEach(e=>e.remove());
+ t.content.querySelectorAll('*').forEach(e=>{for(const a of [...e.attributes])if(/^on/i.test(a.name)||a.name==='style'||a.name==='src'||a.name==='href')e.removeAttribute(a.name);});return t.innerHTML;}
+function pecaCarregar(){if(!guardarAtivo())return;try{const o=JSON.parse(localStorage.getItem(CHAVE_PECA)||'null');if(!o||typeof o!=='object')return;
+ if(o.dados&&typeof o.dados==='object')for(const [k,v] of Object.entries(o.dados))if(typeof v==='string'||typeof v==='boolean')PEC.dados[k]=typeof v==='string'?v.slice(0,400):v;
+ if(Array.isArray(o.sel))PEC.sel=o.sel.filter(x=>typeof x==='string').slice(0,200);if(TIPOS[o.tipo])PEC.tipo=o.tipo;
+ if(typeof o.html==='string')PEC.html=pecaLimpa(o.html);PEC.editado=!!o.editado;PEC.cli=typeof o.cli==='string'?o.cli:null;}catch(e){}}
+function pecaSalvar(){if(!guardarAtivo())return;try{localStorage.setItem(CHAVE_PECA,JSON.stringify(PEC));}catch(e){const m=$('#pecaMsg');if(m)m.textContent='Não foi possível guardar o rascunho neste navegador.';}}
+function pecaPrefill(){const d=PEC.dados;const c=typeof cliente==='function'?cliente(ESC.ativo):null;const zera=()=>{for(const k of ['nome','cpf','nit','nasc','mae','email','civil','prof','rg','end','cid','cep','aps','nb','especie','der','indef','prot','motivo','empNome','empCnpj','empEnd','valor'])d[k]='';PEC.sel=[];PEC.html='';PEC.editado=false;};
+ if(c&&PEC.cli!==c.id){zera();for(const k of ['nome','cpf','nit','nasc','mae','email'])d[k]=c.cad[k]||'';PEC.cli=c.id;pecaSalvar();}
+ else if(!c&&PEC.cli){zera();PEC.cli=null;pecaSalvar();}
+ if(!c){const idn=identCNIS($('#txt')?$('#txt').value:'');for(const k of ['nome','cpf','nit','nasc','mae'])if(!d[k]&&idn[k])d[k]=idn[k];}
+ if(!d.nasc&&st.nasc&&Object.keys(st.rem).length)d.nasc=iso(st.nasc);}
+const pecaLista=()=>inconsistencias(C()).filter(x=>x.guia!=='teto');
+const pecaItens=L=>{const s=new Set(PEC.sel);return L.filter(x=>s.has(x.chave));};
+function tipoSugerido(it){const d=PEC.dados;const ind=d.indef?parseISO(d.indef):null;
+ if(ind){const dias=Math.round((+HOJE-ind)/864e5);if(dias<=30)return 'rec';return d.nb||d.especie?'apo':'dec';}
+ if(it.length&&it.every(x=>PG[x.guia]&&PG[x.guia].emp)&&!d.prot)return 'emp';return 'req';}
+// ---- interface ----
+function rPecas(){if(!_pecaIni){pecaCarregar();_pecaIni=true;}pecaPrefill();const L=pecaLista();const ch=new Set(L.map(x=>x.chave));PEC.sel=PEC.sel.filter(k=>ch.has(k));
+ pecaSelRender(L);pecaTiposRender(L);pecaForm();pecaResumo();const doc=$('#pecaDoc');
+ if(document.activeElement!==doc){const h=PEC.html||'<p class=vazio>Selecione as inconsistências e o tipo de documento e clique em “Gerar documento”.</p>';if(doc.innerHTML!==h)doc.innerHTML=h;}pecaConf();}
+function pecaSelRender(L){const sel=new Set(PEC.sel);const el=$('#pecaSel');
+ if(!L.length){el.innerHTML='<p class=mut>Nenhuma inconsistência identificada no CNIS carregado. Importe o extrato na aba “Dados / CNIS”. Sem apontamentos, as peças saem com um campo para descrever manualmente os fatos.</p>';return;}
+ el.innerHTML=`<p class=mut>${plural(sel.size,'apontamento selecionado','apontamentos selecionados')} de ${L.length}. <button onclick="acao(this,()=>pecaMarcar('alta'),{ok:'Marcadas'})">Marcar as de gravidade alta</button> <button onclick="acao(this,()=>pecaMarcar('todas'),{ok:'Marcadas'})">Marcar todas</button> <button onclick="acao(this,()=>pecaMarcar('nenhuma'),{ok:'Limpo'})">Limpar seleção</button></p><div class=sc><table class=pecaSelT><tr><th><span class=sr>Selecionar</span></th><th>Gravidade</th><th>Tipo</th><th>Vínculo</th><th>Competência(s)</th></tr>`
+  +L.map((x,i)=>`<tr class="${sel.has(x.chave)?'ativo':''}"><td><input type=checkbox id=pcs${i} ${sel.has(x.chave)?'checked':''} onchange="pecaToggle(${i},this)"></td><td><span class="gv gv-${x.grav}">${GRAV[x.grav]}</span></td><td><label for=pcs${i}><b>${esc(x.cod)}</b></label><br><span class=mut>${GUIAS[x.guia]?GUIAS[x.guia].t:''}</span></td><td>${esc(x.vinc||'—')}</td><td>${esc(x.comp||'—')}${x.nComp?`<br><span class=mut>${plural(x.nComp,'competência','competências')}</span>`:''}</td></tr>`).join('')+'</table></div>';}
+function pecaToggle(i,cb){const x=pecaLista()[i];if(!x)return;const s=new Set(PEC.sel);if(cb.checked)s.add(x.chave);else s.delete(x.chave);PEC.sel=[...s];pecaSalvar();
+ const tr=cb.closest('tr');if(tr)tr.classList.toggle('ativo',cb.checked);const L=pecaLista();const p=$('#pecaSel p.mut');if(p&&p.firstChild)p.firstChild.nodeValue=plural(PEC.sel.length,'apontamento selecionado','apontamentos selecionados')+' de '+L.length+'. ';pecaTiposRender(L);}
+function pecaMarcar(m){const L=pecaLista();PEC.sel=m==='nenhuma'?[]:L.filter(x=>m==='todas'||x.grav==='alta').map(x=>x.chave);pecaSalvar();pecaSelRender(L);pecaTiposRender(L);
+ return m==='nenhuma'?'Limpo':plural(PEC.sel.length,'marcada','marcadas');}
+function pecaDe(i){const x=inconsistencias(C())[i];if(!x)return;PEC.sel=[x.chave];PEC.tipo=tipoSugerido([x]);pecaSalvar();tab(10);const el=$('#pecaSel');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start'});}
+function pecaTiposRender(L){const sug=tipoSugerido(pecaItens(L));
+ $('#pecaTipos').innerHTML=`<fieldset style="border:0;padding:0;margin:0"><legend class=sr>Tipo de documento</legend>${Object.entries(TIPOS).map(([k,t])=>`<label class="pecaTipo ${k===sug?'sug':''}"><input type=radio name=pecaTipo value=${k} ${PEC.tipo===k?'checked':''} onchange="pecaTipo('${k}')"> <b>${t.t}</b>${k===sug?' <strong class=sugB>sugerido</strong>':''}<span>${t.quando}</span></label>`).join('')}</fieldset><p class=mut style="font-size:12px">Ordem habitual: (1) obter do empregador a retificação e os documentos, quando o erro tiver origem nas informações dele; (2) requerer o acerto ao INSS (art. 29-A, § 2º, Lei 8.213/1991); (3) indeferido o pedido, recorrer ao CRPS ou ajuizar a ação, observada a exigência de prévio requerimento administrativo (STF, RE 631.240, Tema 350) **. No Meu INSS, o requerimento pode ser anexado, em PDF, ao serviço de atualização de vínculos e remunerações **.</p>`;}
+function pecaTipo(k){if(!TIPOS[k])return;PEC.tipo=k;pecaSalvar();pecaResumo();}
+function pecaForm(){const el=$('#pecaForm');if(!el.dataset.ok){
+ el.innerHTML=PCAMPOS.map(([g,t,cs])=>`<fieldset><legend>${t}</legend>${cs.map(([k,r,w,tp,op])=>tp==='chk'?`<label style="flex-direction:row;align-items:center;gap:6px"><input type=checkbox id=pc_${k} onchange="pecaCampo('${k}',this.checked)"><span>${r}</span></label>`
+  :tp==='sel'?`<label><span>${r}</span><select id=pc_${k} onchange="pecaCampo('${k}',this.value)">${op.map(([v,l])=>`<option value=${v}>${l}</option>`).join('')}</select></label>`
+  :`<label><span>${r}</span><input id=pc_${k} ${tp==='date'?'type=date':''} style="width:${w}px;max-width:100%" autocomplete=off oninput="pecaCampo('${k}',this.value)"></label>`).join('')}</fieldset>`).join('')
+  +'<p class=mut style="font-size:12px">Os dados do segurado vêm do cliente em atendimento e do CNIS importado; os do advogado permanecem para as próximas peças. Tudo fica apenas neste navegador, sob a opção “Guardar automaticamente”.</p>';el.dataset.ok=1;}
+ for(const [,,cs] of PCAMPOS)for(const [k,,,tp] of cs){const i=$('#pc_'+k);if(!i||i===document.activeElement)continue;if(tp==='chk')i.checked=!!PEC.dados[k];else i.value=PEC.dados[k]??'';}}
+function pecaCampo(k,v){PEC.dados[k]=typeof v==='string'?v.slice(0,400):!!v;clearTimeout(_pecaT);_pecaT=setTimeout(pecaSalvar,300);if(['der','indef','juizo','nb','especie','prot'].includes(k)){pecaResumo();pecaTiposRender(pecaLista());}}
+function pecaValorCausa(){const d=PEC.dados;const sm=minEm(kHoje),lim=60*sm;const limTxt=`Limite dos Juizados Especiais Federais: ${brl(lim)} (60 salários mínimos de ${brl(sm)}; art. 3º, caput, da Lei 10.259/2001)`;
+ if(PEC.tipo!=='apo')return {txt:`Ação declaratória sem conteúdo econômico imediato: atribuir valor certo à causa (art. 291 do CPC) **. ${limTxt}.`,v:null};
+ let res=null;try{res=resumoAtual();}catch(e){}const der=d.der?parseISO(d.der):null;
+ if(!res||!res.valor||!der)return {txt:`Valor da causa: parcelas vencidas desde a DER mais 12 vincendas (art. 292, §§ 1º e 2º, do CPC; art. 3º, § 2º, da Lei 10.259/2001). Informe a DER para a sugestão. ${limTxt}.`,v:null};
+ const m=Math.max(0,kDe(HOJE)-kDe(der));const tot=Math.round((m+12)*res.valor*100)/100;
+ return {v:tot,txt:`Valor da causa sugerido: ${brl(tot)} (${plural(m,'parcela vencida','parcelas vencidas')} desde a DER e 12 vincendas, pela renda estimada de ${brl(res.valor)}, sem correção, juros nem abono anual; art. 292, §§ 1º e 2º, do CPC) **. ${limTxt}${tot>lim?'. <b>Valor acima do limite: avaliar a Vara Federal ou a renúncia ao excedente</b> **':''}.`};}
+function pecaResumo(){const el=$('#pecaResumo');if(!el)return;const d=PEC.dados;const c=typeof cliente==='function'?cliente(ESC.ativo):null;const p=[];
+ p.push(c?`Cliente em atendimento: <b>${esc(c.cad.nome)}</b>.`:'Nenhum cliente em atendimento: os dados do segurado vêm do CNIS importado e do preenchimento abaixo.');
+ const ind=d.indef?parseISO(d.indef):null;if(ind){const lim=new Date(+ind+30*864e5);const r=Math.round((+lim-HOJE)/864e5);
+  p.push(`Recurso ao CRPS: 30 dias da ciência da decisão (art. 305, § 1º, do Decreto 3.048/1999) **. Com ciência em ${fd(ind)}, o prazo termina em ${fd(lim)} (${r>=0?plural(r,'dia restante','dias restantes'):'prazo esgotado'}; contagem em dias corridos, a conferir).`);}
+ if(PEC.tipo==='apo'||PEC.tipo==='dec'){const v=pecaValorCausa();p.push(v.txt+(v.v?` <button onclick="acao(this,pecaUsarValor,{ok:'Aplicado'})">Usar valor sugerido</button>`:''));}
+ el.innerHTML=p.map(x=>`<p class=mut style="margin:4px 0">${x}</p>`).join('');}
+function pecaUsarValor(){const v=pecaValorCausa().v;if(!v)throw new Error('Informe a DER e carregue o CNIS para calcular a sugestão.');PEC.dados.valor=v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});pecaSalvar();pecaForm();return 'Aplicado';}
+function pecaEditou(){const doc=$('#pecaDoc');PEC.editado=true;PEC.html=doc.innerHTML;clearTimeout(_pecaT);_pecaT=setTimeout(()=>{pecaSalvar();pecaConf();},500);}
+function pecaConf(){const el=$('#pecaConf');const doc=$('#pecaDoc');if(!el||!doc)return;if(!PEC.html){el.innerHTML='Gere o documento para listar os trechos marcados com ** e os campos a preencher.';return;}
+ const pend=[...new Set([...doc.querySelectorAll('.pend')].map(e=>e.textContent.replace(/^\[|\]$/g,'')))];
+ const txt=doc.innerText||doc.textContent;const fr=[...new Set(txt.split(/(?<=[.;])\s+|\n+/).filter(s=>s.includes('**')&&!/^Notas de conferência/.test(s)).map(s=>s.trim().slice(0,260)))];
+ el.innerHTML=`<p>${pend.length?`<b>${plural(pend.length,'campo a preencher','campos a preencher')}:</b> ${pend.map(esc).join('; ')}.`:'Todos os campos destacados foram preenchidos.'}</p>`
+  +(fr.length?`<p><b>${plural(fr.length,'trecho a conferir','trechos a conferir')} em fonte oficial (marcados com **):</b></p><ol>${fr.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p style="font-size:12px">Após a conferência, retire as marcas ** e a nota final do documento.</p>`:'<p>Nenhum trecho marcado com ** permanece no texto.</p>');}
+// ---- montagem do texto ----
+function pecaCtx(){const d=PEC.dados;const v=k=>d[k]!=null&&String(d[k]).trim()?String(d[k]).trim():'';
+ const f=(k,r)=>v(k)?esc(v(k)):`<span class=pend>[${esc(r)}]</span>`;
+ const dt=(k,r)=>{const x=v(k)?parseISO(v(k)):null;return x?fd(x):`<span class=pend>[${esc(r)}]</span>`;};
+ let res=null;try{res=resumoAtual();}catch(e){}const nasc=v('nasc')?parseISO(v('nasc')):null;
+ const n=new Date();const hoje=`${n.getDate()} de ${['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][n.getMonth()]} de ${n.getFullYear()}`;
+ return {d,v,f,dt,res,idade:nasc?idadeAnos(nasc,HOJE):null,hoje};}
+const pQualif=x=>`<b>${x.f('nome','NOME COMPLETO')}</b>, ${x.f('nacio','nacionalidade')}, ${x.f('civil','estado civil')}, ${x.f('prof','profissão')}, portador(a) do RG nº ${x.f('rg','RG e órgão emissor')}, inscrito(a) no CPF sob o nº ${x.f('cpf','CPF')} e no NIT sob o nº ${x.f('nit','NIT')}, nascido(a) em ${x.dt('nasc','data de nascimento')}, filho(a) de ${x.f('mae','nome da mãe')}, residente e domiciliado(a) em ${x.f('end','endereço')}, ${x.f('cid','cidade/UF')}, CEP ${x.f('cep','CEP')}, endereço eletrônico ${x.f('email','e-mail')}`;
+const pAdv=(x,jud)=>`por seu(sua) advogado(a) ${x.f('adv','nome do(a) advogado(a)')}, inscrito(a) na OAB sob o nº ${x.f('oab','OAB/UF')}, com endereço profissional em ${x.f('advEnd','endereço profissional')} e endereço eletrônico ${x.f('advEmail','e-mail do(a) advogado(a)')}, onde recebe intimações (procuração anexa${jud?'; arts. 106, I, e 287 do CPC':''})`;
+const pAssin=x=>`<p class=dir>${x.v('local')?x.f('local',''):x.v('cid')?x.f('cid',''):x.f('local','local')}, ${x.hoje}.</p><p class=cen>_______________________________________<br>${x.f('adv','nome do(a) advogado(a)')}<br>OAB ${x.f('oab','OAB/UF')}</p>`;
+const pRegra=r=>esc(String(r||'').replace(/^Art\. (\d+) EC 103/,'art. $1 da EC 103/2019'));
+const pVinc=x=>x.vincs&&x.vincs.length?x.vincs.map(v=>esc(vincRot(v))).join(' e '):x.vinc?esc(x.vinc):'período sem vínculo registrado';
+function pValores(x){const c=C();if(!(x.guia==='minimo'||x.orig==='Indicador do CNIS'))return '';const ks=x.ks.filter(k=>c.rem[k]!=null);if(!ks.length||ks.length>36)return '';
+ return ` Valores constantes do CNIS: ${ks.map(k=>mmaa(k)+', '+brl(c.rem[k])).join('; ')}.`;}
+function pFatos(it){if(!it.length)return '<p><span class=pend>[Descrever as divergências do CNIS: vínculo, competência(s) (mês/ano) e situação apontada no extrato]</span></p>';
+ return it.map((x,i)=>{const sit=x.orig==='Indicador do CNIS'?`indicador <b>${esc(x.cod)}</b> – ${x.desc}`:x.desc;
+  return `<p>${i+1}. ${x.guia==='semregistro'?'Período':'Vínculo'}: ${pVinc(x)}. Competência(s): <b>${esc(x.comp||'—')}</b>${x.nComp?` (${plural(x.nComp,'competência','competências')})`:''}. Situação no CNIS: ${sit}.${pValores(x)}</p>`;}).join('');}
+function pQuadro(it){if(!it.length)return '';return `<h3>Quadro de competências</h3><table><tr><th>Nº</th><th>Vínculo</th><th>Competência(s)</th><th>Situação no CNIS</th><th>Providência</th></tr>${it.map((x,i)=>`<tr><td>${i+1}</td><td>${x.vincs&&x.vincs.length?x.vincs.map(v=>esc(vincRot(v))).join('<br>'):esc(x.vinc||'—')}</td><td>${esc(x.comp||'—')}${x.nComp?'<br>('+plural(x.nComp,'competência','competências')+')':''}</td><td>${esc(x.cod)}: ${x.desc}</td><td>${PG[x.guia]?PG[x.guia].curto:'—'}</td></tr>`).join('')}</table>`;}
+function pGuias(it){const m=new Map();it.forEach((x,i)=>{if(!PG[x.guia])return;if(!m.has(x.guia))m.set(x.guia,[]);m.get(x.guia).push(i+1);});return [...m.entries()];}
+const pItens=ns=>ns.length===1?`item ${ns[0]} do quadro`:`itens ${ns.slice(0,-1).join(', ')} e ${ns[ns.length-1]} do quadro`;
+function pDireitoGeral(jud){return `<p>O Cadastro Nacional de Informações Sociais é a base utilizada pelo INSS para fins de cálculo do salário de benefício, comprovação de filiação ao Regime Geral, tempo de contribuição e relação de emprego (art. 29-A, caput, da Lei 8.213/1991), e os seus dados valem como prova de filiação, tempo de contribuição e salários de contribuição (art. 19, caput, do Decreto 3.048/1999). Por expressa previsão legal, o segurado pode solicitar, a qualquer momento, a inclusão, a exclusão ou a retificação das informações do CNIS, com a apresentação de documentos comprobatórios dos dados divergentes (art. 29-A, § 2º, da Lei 8.213/1991; art. 19, § 1º, do Decreto 3.048/1999).</p>
+<p>Na ausência de informações no CNIS ou havendo dúvida sobre os dados existentes, o período é confirmado por documentos contemporâneos aos fatos que indiquem as datas de início e de fim (art. 19-B, caput, do Decreto 3.048/1999), entre os quais a carteira profissional, o contrato de trabalho, o extrato do FGTS e os recibos de pagamento (art. 19-B, § 1º), admitidas cópias simples (art. 19-B, § 2º). Sendo insuficientes os documentos, o vínculo e as remunerações podem ser corroborados por pesquisa ou justificação administrativa (art. 19-B, § 3º) e, na falta de documento contemporâneo, por declaração do empregador baseada em registros existentes (art. 19-B, § 4º).</p>`
+ +(jud?`<p>A comprovação do tempo de serviço exige início de prova material contemporânea dos fatos, não admitida a prova exclusivamente testemunhal, salvo motivo de força maior ou caso fortuito (art. 55, § 3º, da Lei 8.213/1991), e as partes podem empregar todos os meios legais e moralmente legítimos de prova (art. 369 do CPC).</p>`:'');}
+function pDireito(it,jud){return pDireitoGeral(jud)+pGuias(it).map(([g,ns])=>`<p><b>Quanto ${ns.length>1?'aos':'ao'} ${pItens(ns)} (${GUIAS[g]?GUIAS[g].t.replace(/ \(.*\)$/,'').toLowerCase():g}).</b> ${PG[g].dir}</p>`).join('');}
+function pDocs(it,extra){const ds=['procuração','documento de identificação com foto e CPF','comprovante de residência','extrato do CNIS completo, com detalhamento das remunerações e indicadores',...extra];
+ const gs=pGuias(it).map(([g])=>GUIAS[g]?`documentos relativos a ${GUIAS[g].t.replace(/ \(.*\)$/,'').toLowerCase()}: ${GUIAS[g].doc.replace(/\.$/,'')}`:null).filter(Boolean);
+ return '<p class=sem>'+[...ds,...gs].map((s,i)=>`${String.fromCharCode(97+i%26)}) ${s}`).join(';<br>')+'.</p>';}
+const pNota=()=>`<p class=nota><b>Notas de conferência (excluir antes do protocolo).</b> Os trechos marcados com ** dependem de confirmação em fonte oficial (legislação, ato normativo ou publicação do órgão competente) antes do uso; os campos destacados entre colchetes devem ser preenchidos; as competências e os valores foram extraídos do CNIS importado e devem ser conferidos com o extrato original. Documento gerado em ${fd(HOJE)} pelo sistema de apuração previdenciária (versão ${esc(VERSAO)}).</p>`;
+const PECAS={
+ req(it,x){const gs=pGuias(it);return `<h2>Ilustríssimo(a) Senhor(a) Gerente da Agência da Previdência Social ${x.f('aps','agência ou cidade')}</h2>
+<p class=sem><b>Assunto:</b> requerimento de inclusão, retificação e validação de dados do CNIS<br><b>Segurado(a):</b> ${x.f('nome','nome')} – CPF ${x.f('cpf','CPF')} – NIT ${x.f('nit','NIT')}${x.v('nb')?'<br><b>Requerimento/NB:</b> '+x.f('nb',''):''}</p>
+<p>${pQualif(x)}, ${pAdv(x,false)}, vem, respeitosamente, com fundamento no art. 29-A, § 2º, da Lei 8.213/1991 e no art. 19, § 1º, do Decreto 3.048/1999, requerer a <b>inclusão, retificação e validação de informações do Cadastro Nacional de Informações Sociais (CNIS)</b>, pelos fatos e fundamentos a seguir expostos.</p>
+<h3>I – Dos fatos</h3><p>O extrato do CNIS do(a) requerente, anexo, apresenta as divergências abaixo, identificadas por vínculo e por competência (mês/ano):</p>${pFatos(it)}${it.length?'<p>O quadro ao final consolida as competências e a providência requerida para cada apontamento.</p>':''}
+<h3>II – Do direito</h3>${pDireito(it,false)}<p>O procedimento de acerto de dados observa, ainda, a Instrução Normativa PRES/INSS nº 128/2022 **.</p>
+<h3>III – Dos pedidos</h3><p>Diante do exposto, requer:</p>${gs.map(([g,ns],i)=>`<p>${String.fromCharCode(97+i)}) ${PG[g].ped} (${pItens(ns)});</p>`).join('')||'<p>a) <span class=pend>[pedido de acerto]</span>;</p>'}
+<p>${String.fromCharCode(97+Math.max(gs.length,1))}) subsidiariamente, caso os documentos sejam considerados insuficientes, o processamento de pesquisa ou de justificação administrativa para corroborar os vínculos e as remunerações (art. 19-B, § 3º, do Decreto 3.048/1999);</p>
+<p>${String.fromCharCode(98+Math.max(gs.length,1))}) a emissão de exigência, com prazo para complementação da documentação, antes de eventual indeferimento, assegurado o direito de apresentar documentos antes da decisão (art. 3º, III, da Lei 9.784/1999) **;</p>
+<p>${String.fromCharCode(99+Math.max(gs.length,1))}) a emissão de novo extrato do CNIS após o acerto e a intimação do(a) requerente e de seu(sua) procurador(a) da decisão.</p>
+<h3>IV – Dos documentos</h3><p>Instruem o presente requerimento:</p>${pDocs(it,[])}
+<p>Nestes termos, pede deferimento.</p>${pAssin(x)}${pQuadro(it)}${pNota()}`;},
+ emp(it,x){const v0=it.flatMap(y=>y.vincs||[])[0];const emp=x.v('empNome')?esc(x.v('empNome')):v0?esc(vincNome(v0)):'<span class=pend>[empregador]</span>';
+  const ks=[...new Set(it.filter(y=>PG[y.guia]&&PG[y.guia].emp).flatMap(y=>y.ks))].sort((a,b)=>a-b);const ksM=ks.slice(0,120);
+  return `<h2>Notificação extrajudicial</h2>
+<p class=sem><b>Notificante:</b> ${x.f('nome','nome')}, CPF ${x.f('cpf','CPF')}, NIT ${x.f('nit','NIT')}<br><b>Notificado(a):</b> ${emp}, inscrito(a) no CNPJ/CPF sob o nº ${x.f('empCnpj','CNPJ/CPF do empregador')}, com endereço em ${x.f('empEnd','endereço do empregador')}</p>
+<p>${pQualif(x)}, ${pAdv(x,false)}, vem, respeitosamente, <b>NOTIFICAR</b> Vossa Senhoria acerca de divergências no Cadastro Nacional de Informações Sociais (CNIS) relativas ao contrato de trabalho mantido com essa empresa, nos termos a seguir.</p>
+<h3>I – Das divergências</h3><p>O extrato do CNIS do(a) notificante apresenta as seguintes divergências, identificadas por vínculo e competência (mês/ano):</p>${pFatos(it)}
+<h3>II – Do fundamento</h3><p>Cabe à empresa informar à Secretaria Especial da Receita Federal do Brasil, por meio de declaração (atualmente prestada pelo eSocial e pela DCTFWeb), os dados relacionados aos fatos geradores de contribuição previdenciária e outras informações de interesse do INSS (art. 32, IV, da Lei 8.212/1991) **, respondendo pelas contribuições descontadas ou que deixou de descontar (art. 33, § 5º, da Lei 8.212/1991) **. Essas informações alimentam o CNIS, cujos dados valem como prova de filiação, tempo de contribuição e salários de contribuição (art. 29-A, caput, da Lei 8.213/1991; art. 19, caput, do Decreto 3.048/1999).</p>
+<p>Na falta de documento contemporâneo, o INSS aceita declaração do empregador baseada em registros existentes (art. 19-B, § 4º, do Decreto 3.048/1999), e a empresa deve disponibilizar ao INSS as informações e os registros de que dispuser sobre o segurado (art. 19-B, § 5º, do Decreto 3.048/1999).</p>
+<h3>III – Do requerimento</h3><p>Requer-se, no prazo de 15 (quinze) dias, que se propõe como razoável:</p>
+<p>a) a retificação das informações prestadas em GFIP e/ou no eSocial (eventos de admissão, remuneração e desligamento) ** referentes às competências indicadas;</p>
+<p>b) o fornecimento de cópias da ficha ou do livro de registro, dos recibos ou folhas de pagamento das competências indicadas, do termo de rescisão, dos comprovantes de recolhimento das contribuições e, havendo exposição a agentes nocivos, do PPP e do LTCAT;</p>
+<p>c) a assinatura da declaração cujo modelo segue anexo, com base nos registros da empresa.</p>
+<p>O não atendimento não impede o(a) notificante de adotar as medidas administrativas e judiciais cabíveis, inclusive o pedido de exibição de documentos em juízo (art. 401 do CPC) **.</p>
+${pAssin(x)}${pQuadro(it)}
+<h2>Modelo de declaração do empregador</h2>
+<p>${emp}, inscrito(a) no CNPJ/CPF sob o nº ${x.f('empCnpj','CNPJ/CPF do empregador')}, por seu representante legal <span class=pend>[nome, cargo e CPF do representante]</span>, <b>DECLARA</b>, para fins de prova perante o Instituto Nacional do Seguro Social (art. 19-B, § 4º, do Decreto 3.048/1999), com base nos registros <span class=pend>[livro ou ficha de registro nº ___ e folhas de pagamento]</span>, que ${x.f('nome','nome do(a) empregado(a)')}, CPF ${x.f('cpf','CPF')}, NIT ${x.f('nit','NIT')}, foi seu(sua) empregado(a) de <span class=pend>[data de admissão]</span> a <span class=pend>[data de desligamento]</span>, na função de <span class=pend>[função]</span>, e recebeu as remunerações abaixo:</p>
+${ksM.length?`<table><tr><th>Competência</th><th>Remuneração (R$)</th></tr>${ksM.map(k=>`<tr><td>${mmaa(k)}</td><td>______________</td></tr>`).join('')}</table>${ks.length>ksM.length?`<p class=sem>As demais competências (${plural(ks.length-ksM.length,'competência','competências')}) constam de relação anexa.</p>`:''}`:'<p class=sem><span class=pend>[relação das competências e remunerações]</span></p>'}
+<p>Declara, ainda, estar ciente de que a inserção de declaração falsa em documento sujeita o declarante às sanções do art. 299 do Código Penal.</p>
+<p class=dir>______________________, ____ de ______________ de ______.</p><p class=cen>_______________________________________<br>Assinatura do representante legal e carimbo do CNPJ</p>${pNota()}`;},
+ rec(it,x){const gs=pGuias(it);const mot=x.v('motivo')?` (${esc(x.v('motivo'))})`:'';return `<h2>Ilustríssimo(a) Senhor(a) Presidente da Junta de Recursos do Conselho de Recursos da Previdência Social – CRPS</h2>
+<p class=sem><b>Requerimento/NB:</b> ${x.f('nb','NB ou nº do requerimento')} – <b>DER:</b> ${x.dt('der','DER')}<br><b>Recorrente:</b> ${x.f('nome','nome')}<br><b>Recorrido:</b> Instituto Nacional do Seguro Social – INSS</p>
+<p>${pQualif(x)}, ${pAdv(x,false)}, inconformado(a) com a decisão que indeferiu o pedido${mot}, de que teve ciência em ${x.dt('indef','data da ciência')}, vem interpor <b>RECURSO ORDINÁRIO</b>, com fundamento no art. 126 da Lei 8.213/1991 ** e no art. 305 do Decreto 3.048/1999 **, requerendo o seu recebimento e encaminhamento à Junta de Recursos, após o exame de reconsideração pelo órgão de origem **.</p>
+<h3>I – Da tempestividade</h3><p>O recurso é tempestivo, pois interposto dentro do prazo de 30 (trinta) dias contado da ciência da decisão (art. 305, § 1º, do Decreto 3.048/1999) **, ocorrida em ${x.dt('indef','data da ciência')}.</p>
+<h3>II – Dos fatos</h3><p>No requerimento ${x.f('nb','NB')}, protocolado em ${x.dt('der','DER')}, o INSS deixou de considerar as seguintes informações, identificadas por vínculo e competência (mês/ano):</p>${pFatos(it)}
+<h3>III – Das razões do recurso</h3>${pDireito(it,false)}<p>A decisão recorrida, ao desconsiderar a documentação apresentada, contrariou os dispositivos citados, devendo ser reformada.</p>
+<h3>IV – Dos pedidos</h3><p>Requer o conhecimento e o provimento do recurso para reformar a decisão recorrida e determinar:</p>${gs.map(([g,ns],i)=>`<p>${String.fromCharCode(97+i)}) ${PG[g].ped} (${pItens(ns)});</p>`).join('')||'<p>a) <span class=pend>[providência requerida]</span>;</p>'}
+<p>${String.fromCharCode(97+Math.max(gs.length,1))}) ${x.v('especie')?`a concessão do benefício de ${esc(x.v('especie'))}`:'a concessão do benefício requerido'} desde a DER ou, subsidiariamente, desde a data em que implementados os requisitos, com reafirmação da DER, nos termos da normativa do INSS **;</p>
+<p>${String.fromCharCode(98+Math.max(gs.length,1))}) se necessário, o processamento de justificação administrativa (art. 19-B, § 3º, do Decreto 3.048/1999).</p>
+<h3>V – Dos documentos</h3>${pDocs(it,['cópia da decisão recorrida e do processo administrativo'])}
+<p>Nestes termos, pede deferimento.</p>${pAssin(x)}${pQuadro(it)}${pNota()}`;},
+ dec(it,x){return pInicial(it,x,false);},
+ apo(it,x){return pInicial(it,x,true);}};
+function pInicial(it,x,apo){const d=x.d,jef=d.juizo!=='vara';const gs=pGuias(it);const mot=x.v('motivo')?` (${esc(x.v('motivo'))})`:'';
+ const der=x.v('der')?parseISO(x.v('der')):null;const res=x.res;const L=[];let n=0;const al=()=>String.fromCharCode(97+(n++));
+ const pre=[];let pn=0;const sub=t=>`<p><b>${'1.'+(++pn)} ${t}</b></p>`;
+ if(d.grat)pre.push(sub('Da gratuidade da justiça')+'<p>A parte autora não dispõe de recursos para arcar com as custas e os honorários sem prejuízo do próprio sustento, conforme declaração anexa, fazendo jus à gratuidade da justiça (art. 98 e art. 99, caput e § 3º, do CPC).</p>');
+ if(x.idade!=null&&x.idade>=60)pre.push(sub('Da prioridade de tramitação')+'<p>A parte autora conta mais de sessenta anos de idade, fazendo jus à prioridade de tramitação (art. 1.048, I, do CPC; art. 71 da Lei 10.741/2003).</p>');
+ pre.push(sub('Da competência')+`<p>Compete à Justiça Federal processar e julgar a causa em que autarquia federal é ré (art. 109, I, da Constituição)${jef?', e ao Juizado Especial Federal Cível, cuja competência é absoluta onde instalado, por não exceder o valor da causa sessenta salários mínimos (art. 3º, caput e § 3º, da Lei 10.259/2001), observado, quanto às prestações vincendas, o § 2º do mesmo artigo':', no procedimento comum, por exceder o valor da causa o limite de sessenta salários mínimos dos Juizados Especiais Federais (art. 3º, caput, da Lei 10.259/2001)'}. Eventual competência delegada da Justiça Estadual (art. 109, § 3º, da Constituição) deve ser verificada conforme a distância entre o domicílio da parte autora e a sede de vara federal **.</p>`);
+ pre.push(sub('Do interesse de agir')+`<p>A parte autora formulou prévio requerimento administrativo (${x.v('nb')?'NB/requerimento '+x.f('nb',''):x.v('prot')?'protocolo '+x.f('prot',''):x.f('nb','NB ou protocolo')}, DER ${x.dt('der','DER')}), indeferido com ciência em ${x.dt('indef','data da ciência do indeferimento')}${mot}, o que configura o interesse de agir, nos termos da orientação firmada pelo STF no RE 631.240 (Tema 350 da repercussão geral) **.</p>`);
+ const cinco=der&&+der<+HOJE-5*365.25*864e5;
+ pre.push(sub('Da prescrição e da decadência')+(apo?`<p>Não incide o prazo decadencial do art. 103, caput, da Lei 8.213/1991, por não se tratar de revisão de ato de concessão **. As prestações vencidas sujeitam-se à prescrição quinquenal contada do ajuizamento (art. 103, parágrafo único, da Lei 8.213/1991) **${der?(cinco?', razão pela qual se pleiteiam apenas as parcelas vencidas nos cinco anos anteriores ao ajuizamento':', não alcançando, no caso, nenhuma parcela, pois entre a DER ('+fd(der)+') e o ajuizamento não decorreram cinco anos'):''}.</p>`:`<p>A pretensão declaratória de reconhecimento de tempo e de salários de contribuição não se sujeita a prazo prescricional **, nem incide o prazo decadencial do art. 103, caput, da Lei 8.213/1991, por não se tratar de revisão de ato de concessão de benefício **.</p>`));
+ const est=apo&&res&&res.data?(()=>{const dr=parseISO(res.data);const antes=der&&dr&&+dr<=+der;return `<p>Computados os períodos e os salários corretos, a apuração anexa indica o cumprimento dos requisitos da regra do ${pRegra(res.regra)} em ${fd(dr)}, com renda mensal inicial estimada de ${brl(res.valor)} **${der?(antes?', isto é, já na DER':', data posterior à DER, o que autoriza o pedido subsidiário de reafirmação da DER'):''}.</p>`;})():'';
+ const tit=apo?'AÇÃO DE CONCESSÃO DE APOSENTADORIA, COM RECONHECIMENTO DE TEMPO E DE SALÁRIOS DE CONTRIBUIÇÃO E PEDIDO SUBSIDIÁRIO DE REAFIRMAÇÃO DA DER':'AÇÃO DECLARATÓRIA DE TEMPO E DE SALÁRIOS DE CONTRIBUIÇÃO, CUMULADA COM OBRIGAÇÃO DE FAZER (AVERBAÇÃO E RETIFICAÇÃO DO CNIS)';
+ const pedidos=[];if(d.grat)pedidos.push('a concessão da gratuidade da justiça (art. 98 do CPC)');if(x.idade!=null&&x.idade>=60)pedidos.push('a prioridade de tramitação (art. 1.048, I, do CPC)');
+ if(apo&&d.tutela)pedidos.push('a concessão de tutela de urgência para a imediata implantação do benefício, presentes a probabilidade do direito, demonstrada pela prova documental, e o perigo de dano, decorrente do caráter alimentar da prestação (art. 300 do CPC; art. 4º da Lei 10.259/2001) **');
+ pedidos.push(`a citação do INSS, na pessoa de seu representante judicial, para, querendo, apresentar resposta${jef?'':' (art. 238 do CPC) **'}`);
+ gs.forEach(([g,ns])=>pedidos.push(`a procedência do pedido para ${PG[g].pj} (${pItens(ns)})`));if(!gs.length)pedidos.push('a procedência do pedido para <span class=pend>[providência]</span>');
+ pedidos.push('a condenação do INSS na obrigação de fazer consistente em averbar os períodos e salários reconhecidos e retificar o CNIS, no prazo que Vossa Excelência fixar, sob pena de multa (arts. 497 e 536, § 1º, do CPC) **');
+ if(apo){pedidos.push(`a condenação do INSS a conceder ${x.v('especie')?esc(x.v('especie')):'a aposentadoria'}${res&&res.regra?' pela regra do '+pRegra(res.regra)+' ou pela regra mais vantajosa':' pela regra mais vantajosa'}, desde a DER (${x.dt('der','DER')}) ou, subsidiariamente, desde a data em que implementados os requisitos, inclusive no curso do processo, com reafirmação da DER (art. 493 do CPC; STJ, Tema 995 dos recursos repetitivos) **`);
+  pedidos.push('a condenação do INSS ao pagamento das prestações vencidas, com correção monetária e juros de mora na forma da lei, observada, a partir de dezembro de 2021, a taxa SELIC (art. 3º da EC 113/2021) **');}
+ pedidos.push('a produção de todas as provas admitidas em direito, em especial a documental anexa, a testemunhal e, se necessário, a exibição de documentos pelo empregador (arts. 369 e 401 do CPC)');
+ pedidos.push(`a condenação do INSS ao pagamento das despesas processuais e dos honorários advocatícios, se cabíveis (art. 85 do CPC${jef?'; art. 55 da Lei 9.099/1995, c/c art. 1º da Lei 10.259/2001':''}) **`);
+ return `<h2>${jef?`Excelentíssimo(a) Senhor(a) Juiz(a) Federal do Juizado Especial Federal Cível da Subseção Judiciária de ${x.f('subsecao','subseção judiciária')}`:`Excelentíssimo(a) Senhor(a) Juiz(a) Federal da ___ Vara Federal da Subseção Judiciária de ${x.f('subsecao','subseção judiciária')}`}</h2>
+${x.idade!=null&&x.idade>=60?'<p class=sem><b>Prioridade de tramitação: art. 1.048, I, do CPC e art. 71 da Lei 10.741/2003.</b></p>':''}
+<p>${pQualif(x)}, ${pAdv(x,true)}, vem, respeitosamente, propor a presente</p><p class=cen><b>${tit}</b></p>
+<p class=sem>em face do <b>INSTITUTO NACIONAL DO SEGURO SOCIAL – INSS</b>, autarquia federal, representado judicialmente pela Procuradoria-Geral Federal (art. 10 da Lei 10.480/2002) **, pelos fatos e fundamentos a seguir expostos.</p>
+<h3>I – Preliminarmente</h3>${pre.join('')}
+<h3>II – Dos fatos</h3><p>A parte autora, nascida em ${x.dt('nasc','data de nascimento')}, é segurada do Regime Geral de Previdência Social, conforme o extrato do CNIS anexo.</p>
+<p>${apo?`Em ${x.dt('der','DER')}, requereu ${x.v('especie')?esc(x.v('especie')):'aposentadoria'} (NB ${x.f('nb','NB')}), indeferida com ciência em ${x.dt('indef','data da ciência')}${mot}.`:`Em ${x.dt('der','data do requerimento')}, requereu ao INSS o acerto dos dados do CNIS (${x.v('prot')?'protocolo '+x.f('prot',''):x.f('nb','protocolo ou NB')}), indeferido com ciência em ${x.dt('indef','data da ciência')}${mot}.`}</p>
+<p>O exame do extrato revela as seguintes divergências, identificadas por vínculo e por competência (mês/ano), consolidadas no quadro ao final:</p>${pFatos(it)}${est}
+<h3>III – Do direito</h3>${pDireito(it,true)}${apo?`<p><b>Da aposentadoria e da reafirmação da DER.</b> Reconhecidos os períodos e os salários de contribuição acima, a parte autora preenche os requisitos ${res&&res.regra?'da regra do '+pRegra(res.regra):'da regra aplicável da EC 103/2019'} **, fazendo jus ao benefício desde a DER. Caso os requisitos tenham sido implementados após a DER, inclusive no curso do processo, é possível reafirmá-la para o momento em que implementados, considerando-se o fato superveniente (art. 493 do CPC), conforme a tese firmada pelo STJ no Tema 995 dos recursos repetitivos **.</p>`:''}
+<h3>IV – Dos pedidos</h3><p>Diante do exposto, requer:</p>${pedidos.map(p=>`<p>${al()}) ${p};</p>`).join('').replace(/;<\/p>$/,'.</p>')}
+<p>A parte autora ${d.concil==='sim'?'manifesta interesse':'não tem interesse'} na realização de audiência de conciliação (art. 319, VII, do CPC).</p>
+<p>Dá-se à causa o valor de R$ ${x.f('valor','valor da causa')} (arts. 291 e 292, §§ 1º e 2º, do CPC${jef?'; art. 3º, § 2º, da Lei 10.259/2001':''}).</p>
+<p>Nestes termos, pede deferimento.</p>${pAssin(x)}
+<h3>Rol de documentos</h3>${pDocs(it,['declaração de hipossuficiência','cópia integral do processo administrativo e da decisão de indeferimento',...(apo?['simulação da contagem de tempo e do valor do benefício (apuração anexa)']:[])])}${pQuadro(it)}${pNota()}`;}
+function pecaGerar(){const L=pecaLista();const it=pecaItens(L);
+ if(PEC.editado&&PEC.html&&!confirm('O texto atual foi editado. Gerar novamente substituirá as alterações. Continuar?'))return 'Mantido';
+ const html=PECAS[PEC.tipo](it,pecaCtx()).replace(/\n/g,'');const doc=$('#pecaDoc');doc.innerHTML=html;PEC.html=doc.innerHTML;PEC.editado=false;pecaSalvar();pecaConf();
+ return it.length?'Gerado com '+plural(it.length,'apontamento','apontamentos'):'Gerado sem apontamentos';}
+function pecaExige(){const doc=$('#pecaDoc');if(!PEC.html||!doc||!doc.textContent.trim())throw new Error('Gere o documento antes de exportar.');return doc;}
+function pecaImprimir(){pecaExige();document.body.classList.add('printPeca');const fim=()=>document.body.classList.remove('printPeca');addEventListener('afterprint',fim,{once:true});window.print();return 'Enviado à impressão';}
+function pecaCopiar(){const el=pecaExige();const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy');}catch(e){}if(!ok)throw new Error('Não foi possível copiar: selecione o texto e copie manualmente.');return 'Copiado';}
+// ---- exportação para Word (.docx): Office Open XML montado no navegador, em ZIP sem compressão ----
+const xesc=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const wRun=(t,f={})=>{const p=(f.b?'<w:b/>':'')+(f.i?'<w:i/>':'')+(f.caps?'<w:caps/>':'')+(f.sz?`<w:sz w:val="${f.sz}"/><w:szCs w:val="${f.sz}"/>`:'')+(f.hl?'<w:highlight w:val="yellow"/>':'')+(f.u?'<w:u w:val="single"/>':'');return `<w:r>${p?'<w:rPr>'+p+'</w:rPr>':''}<w:t xml:space="preserve">${xesc(t)}</w:t></w:r>`;};
+function wRuns(node,fm){let o='';for(const n of node.childNodes){if(n.nodeType===3){const t=n.nodeValue.replace(/\s+/g,' ');if(t)o+=wRun(t,fm);}
+ else if(n.nodeType===1){if(n.tagName==='BR'){o+='<w:r><w:br/></w:r>';continue;}const f={...fm};const tg=n.tagName;if(tg==='B'||tg==='STRONG'||/^TH$/.test(tg))f.b=1;if(tg==='I'||tg==='EM')f.i=1;if(tg==='U')f.u=1;if(n.classList.contains('pend'))f.hl=1;o+=wRuns(n,f);}}return o;}
+function wPar(runs,o={}){const ind=o.first?`<w:ind w:firstLine="${o.first}"/>`:o.left?`<w:ind w:left="${o.left}"/>`:'';
+ return `<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}<w:spacing w:before="${o.before||0}" w:after="${o.after??160}" w:line="${o.line||360}" w:lineRule="auto"/>${ind}<w:jc w:val="${o.jc||'both'}"/></w:pPr>${runs}</w:p>`;}
+function wTabela(t){const rows=[...t.rows];if(!rows.length)return '';const nc=Math.max(...rows.map(r=>[...r.cells].reduce((s,c)=>s+(c.colSpan||1),0)));
+ const bd='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`).join('')+'</w:tblBorders>';
+ return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/>${bd}<w:tblLayout w:type="autofit"/></w:tblPr><w:tblGrid>${'<w:gridCol/>'.repeat(nc)}</w:tblGrid>`
+  +rows.map(r=>'<w:tr>'+[...r.cells].map(c=>`<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/>${c.colSpan>1?`<w:gridSpan w:val="${c.colSpan}"/>`:''}</w:tcPr>${wPar(wRuns(c,{sz:20,b:c.tagName==='TH'?1:0}),{jc:'left',after:0,line:240})}</w:tc>`).join('')+'</w:tr>').join('')+'</w:tbl>'+wPar('',{after:0});}
+function wBlocos(el){let o='';for(const n of el.childNodes){
+ if(n.nodeType===3){if(n.nodeValue.trim())o+=wPar(wRun(n.nodeValue.trim()),{first:709});continue;}if(n.nodeType!==1)continue;const tg=n.tagName,cl=n.classList;
+ if(tg==='H1'||tg==='H2')o+=wPar(wRuns(n,{b:1,caps:1}),{jc:'center',after:360,before:o?240:0,keep:1});
+ else if(/^H[3-6]$/.test(tg))o+=wPar(wRuns(n,{b:1}),{jc:cl.contains('cen')?'center':'left',before:240,keep:1});
+ else if(tg==='TABLE')o+=wTabela(n);
+ else if(tg==='UL'||tg==='OL')[...n.children].forEach((li,i)=>{o+=wPar(wRun(tg==='OL'?(i+1)+'. ':'– ')+wRuns(li,{}),{left:360});});
+ else if((tg==='DIV'||tg==='SECTION')&&n.querySelector('p,div,h2,h3,table,ul,ol'))o+=wBlocos(n);
+ else{const jc=cl.contains('cen')?'center':cl.contains('dir')?'right':'both';const nota=cl.contains('nota');o+=wPar(wRuns(n,nota?{sz:20}:{}),{jc,first:jc==='both'&&!cl.contains('sem')&&!nota?709:0});}}
+ return o;}
+const _crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=_crcT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(arqs){const enc=new TextEncoder();const partes=[],cen=[];let off=0;
+ for(const [nome,txt] of arqs){const n=enc.encode(nome),d=enc.encode(txt),crc=crc32(d);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);h.setUint16(28,0,true);
+  partes.push(new Uint8Array(h.buffer),n,d);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,n.length,true);c.setUint32(42,off,true);
+  cen.push(new Uint8Array(c.buffer),n);off+=30+n.length+d.length;}
+ const tam=cen.reduce((s,a)=>s+a.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,arqs.length,true);e.setUint16(10,arqs.length,true);e.setUint32(12,tam,true);e.setUint32(16,off,true);
+ const tot=new Uint8Array(off+tam+22);let p=0;for(const a of [...partes,...cen,new Uint8Array(e.buffer)]){tot.set(a,p);p+=a.length;}return tot;}
+function pecaDocxBytes(el){const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W}"><w:body>${wBlocos(el)}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1701" w:right="1134" w:bottom="1134" w:left="1701" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+ const sty=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="pt-BR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="360" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
+ const R='http://schemas.openxmlformats.org/package/2006/relationships',T='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ return zipStore([['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`],
+  ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${R}"><Relationship Id="rId1" Type="${T}/officeDocument" Target="word/document.xml"/></Relationships>`],
+  ['word/_rels/document.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${R}"><Relationship Id="rId1" Type="${T}/styles" Target="styles.xml"/></Relationships>`],
+  ['word/document.xml',doc],['word/styles.xml',sty]]);}
+function pecaBaixarDocx(){const el=pecaExige();const b=new Blob([pecaDocxBytes(el)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+ const nome=(PEC.dados.nome||'segurado').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,40)||'segurado';
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${{req:'requerimento-cnis',emp:'notificacao-empregador',rec:'recurso-crps',dec:'inicial-declaratoria',apo:'inicial-aposentadoria'}[PEC.tipo]}-${nome}-${iso(HOJE)}.docx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);return 'Baixado';}
 // ---------- Simulador rápido (reaproveita simular()) ----------
 const SIMCATS=[['emp','Empregado (CLT)'],['ci20','Contribuinte individual 20%'],['ci11','Contribuinte individual 11%'],['mei','MEI'],['fac20','Facultativo 20%'],['fac11','Facultativo 11%'],['fac5','Facultativo baixa renda 5%']];
 let _simT=null;
@@ -974,11 +1331,11 @@ function rRel(){const c=C(),S=baseS();const sim=simular(c,{cat:'ci20',base:S,ext
  const sw=htmlSweep();h+=`<h4>V.5 – Contribuinte individual 20%: base ótima</h4>`+sw.txt;
  h+=`<h3>VI – Imposto de renda</h3><table>${$('#irt').innerHTML}</table>`;
  h+=`<h3>VII – Revisão dos cálculos</h3><p>Na revisão do motor de cálculo foram corrigidos ou acrescentados os seguintes pontos:</p><table><tr><th>Ponto</th><th>Correção</th></tr>${REVISAO.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>`;
- h+=`<h3>VIII – Conclusão</h3>${conclusao(c,sim)}<p>As estimativas dependem da fidelidade das remunerações importadas, de lacunas sem registro no CNIS e das premissas de salário e inflação adotadas. Valores em R$ de hoje pressupõem teto e mínimo constantes em termos reais; os nominais aplicam a inflação projetada informada. Recolhimentos de 11% (CI e facultativo), de MEI e de facultativo baixa renda não computam tempo para as regras de tempo de contribuição, salvo complementação (art. 21, §3º, Lei 8.212/1991), mas computam para carência e para a aposentadoria por idade. O custo de contribuições em atraso desconsidera juros e multa (art. 45-A, Lei 8.212/1991). ** (tabelas de IRRF/redutor 2026 e tratamento do MEI) Documento de apoio, não substitui análise individual do advogado.</p><h3>Anexo I – Metodologia e ressalvas</h3>${metodologia(c)}<h3>Anexo II – Inconsistências do CNIS</h3>${htmlInconsist(c).replace(/<td><button[^<]*<\/button><\/td>/g,'<td>aba “Como resolver”</td>')}<p class=mut style="font-size:12px">** Ponto que depende de confirmação em fonte oficial (legislação, ato normativo ou publicação do órgão competente) antes de uso em parecer ou peça.</p>`;
+ h+=`<h3>VIII – Conclusão</h3>${conclusao(c,sim)}<p>As estimativas dependem da fidelidade das remunerações importadas, de lacunas sem registro no CNIS e das premissas de salário e inflação adotadas. Valores em R$ de hoje pressupõem teto e mínimo constantes em termos reais; os nominais aplicam a inflação projetada informada. Recolhimentos de 11% (CI e facultativo), de MEI e de facultativo baixa renda não computam tempo para as regras de tempo de contribuição, salvo complementação (art. 21, §3º, Lei 8.212/1991), mas computam para carência e para a aposentadoria por idade. O custo de contribuições em atraso desconsidera juros e multa (art. 45-A, Lei 8.212/1991). ** (tabelas de IRRF/redutor 2026 e tratamento do MEI) Documento de apoio, não substitui análise individual do advogado.</p><h3>Anexo I – Metodologia e ressalvas</h3>${metodologia(c)}<h3>Anexo II – Inconsistências do CNIS</h3>${htmlInconsist(c).replace(/<td class=acoes>[\s\S]*?<\/td>/g,'<td>abas “Como resolver” e “Peças e requerimentos”</td>')}<p class=mut style="font-size:12px">** Ponto que depende de confirmação em fonte oficial (legislação, ato normativo ou publicação do órgão competente) antes de uso em parecer ou peça.</p>`;
  $('#relBox').innerHTML=h;}
 function copiar(){const el=$('#relBox');const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy');}catch(e){}if(!ok)throw new Error('Não foi possível copiar: selecione e copie manualmente.');$('#msgCop').textContent='Relatório copiado.';}
 function render(){const t=document.querySelector('nav#main button.on').dataset.t;lerPlan();rCliBar();
- if(t==='0')rInicio();else if(t==='1')rDados();else if(t==='2')rApur();else if(t==='9'){simPreencher();rSim();}else if(t==='6')$('#incBox').innerHTML=htmlInconsist(C());else if(t==='7')rGlos();else if(t==='8')rGuias();else if(t==='3'||t==='4'){rPlan();rIR();}else if(t==='5'){rApur();rPlan();rIR();rRel();}
+ if(t==='0')rInicio();else if(t==='1')rDados();else if(t==='2')rApur();else if(t==='9'){simPreencher();rSim();}else if(t==='6')$('#incBox').innerHTML=htmlInconsist(C());else if(t==='7')rGlos();else if(t==='8')rGuias();else if(t==='10')rPecas();else if(t==='3'||t==='4'){rPlan();rIR();}else if(t==='5'){rApur();rPlan();rIR();rRel();}
  salvarLocal();}
 
 // ---------- Escritório: página inicial, clientes, fichas e análises salvas ----------
@@ -1259,8 +1616,8 @@ let _salvaT=null,_carregando=true;
 function salvarLocal(){if(_carregando)return;clearTimeout(_salvaT);_salvaT=setTimeout(()=>{try{if(guardarAtivo())localStorage.setItem(CHAVE_LOCAL,estado());}catch(e){const m=$('#msgLocal');if(m)m.textContent='Não foi possível guardar neste navegador ('+(e.name||e)+').';}},400);}
 function carregarLocal(){if(!guardarAtivo())return false;let o;try{o=JSON.parse(localStorage.getItem(CHAVE_LOCAL)||'null');}catch(e){}if(!o||!aplicarSalvo(o))return false;tab(+o.aba||1);
  const m=$('#msgLocal');if(m)m.textContent='Dados restaurados deste navegador.';return true;}
-function setGuardar(v){try{localStorage.setItem(CHAVE_PREF,v?'1':'0');if(!v){localStorage.removeItem(CHAVE_LOCAL);localStorage.removeItem(CHAVE_ESC);}}catch(e){}if(v){salvarLocal();try{escSalvar();}catch(e){}}const m=$('#msgLocal');if(m)m.textContent=v?'Os dados serão guardados neste navegador.':'Guarda desativada; dados apagados deste navegador.';}
-function apagarLocal(){clearTimeout(_salvaT);_carregando=true;try{localStorage.removeItem(CHAVE_LOCAL);sessionStorage.removeItem('prevEstado');}catch(e){}setTimeout(()=>location.reload(),300);return 'Apagado';}
+function setGuardar(v){try{localStorage.setItem(CHAVE_PREF,v?'1':'0');if(!v){localStorage.removeItem(CHAVE_LOCAL);localStorage.removeItem(CHAVE_ESC);localStorage.removeItem(CHAVE_PECA);}}catch(e){}if(v){salvarLocal();try{escSalvar();}catch(e){}}const m=$('#msgLocal');if(m)m.textContent=v?'Os dados serão guardados neste navegador.':'Guarda desativada; dados apagados deste navegador.';}
+function apagarLocal(){clearTimeout(_salvaT);_carregando=true;try{localStorage.removeItem(CHAVE_LOCAL);localStorage.removeItem(CHAVE_PECA);sessionStorage.removeItem('prevEstado');}catch(e){}setTimeout(()=>location.reload(),300);return 'Apagado';}
 async function atualizar(){
  if(location.protocol==='file:')throw new Error('Arquivo aberto localmente: para atualizar, baixe novamente o index.html ou use o endereço publicado.');
  if(!navigator.onLine)throw new Error('Sem conexão. A versão aberta continua funcionando normalmente.');
