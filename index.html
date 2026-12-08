@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-08.4"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-08.5"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
 <style>
 :root{/* Identidade visual Mallora: Carvão Profundo #0B0B0B, Dourado Refinado #D4AF6A, Off-white Quente #F6F3EA, Grafite #3A3A3A.
  --m-dourado-esc é tom escurecido do Dourado Refinado, usado só em texto sobre fundo claro para atender ao contraste WCAG AA. */
@@ -26,6 +26,7 @@ header button.reset{background:transparent;color:var(--m-off);border-color:var(-
 button.perigo{background:#b23a48;border-color:#b23a48;color:#fff}button.perigo:hover:not(:disabled){background:#962f3c}button.perigo:disabled{opacity:.5;cursor:not-allowed}
 dialog#dlgReset{max-width:640px;width:calc(100% - 32px);border:1px solid var(--bd);border-top:3px solid var(--m-dourado);border-radius:10px;background:var(--card);color:var(--fg);padding:18px 20px}dialog#dlgReset::backdrop{background:rgba(11,11,11,.62)}
 dialog#dlgReset h2{margin-top:0}.rstBk{border:1px solid var(--bd);border-radius:8px;padding:10px 12px;background:var(--bg);margin:10px 0}.rstBk p{margin:0 0 8px}.dlgAcoes{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:0}
+main.semId .tab{display:none!important}.idAviso{border-left:4px solid var(--m-dourado)}.idAviso button{margin-left:8px}
 #rstAviso{max-width:1100px;margin:12px auto 0;padding:10px 14px;border:1px solid var(--bd);border-left:4px solid var(--m-dourado);border-radius:8px;background:var(--card)}
 button.usado::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#2d7d46}
 td button{padding:2px 9px}
@@ -62,15 +63,15 @@ tr.ativo td{background:var(--hl)}
 </style></head><body>
 <header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div class=marca><svg width=44 height=34 viewBox="0 0 44 34" aria-hidden=true><defs><linearGradient id=mg x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color="#E6C98E"/><stop offset=1 stop-color="#B8914A"/></linearGradient></defs><path d="M3 32 C6 12 10 4 16 4 C22 4 24 12 26 32 M18 32 C21 12 25 4 31 4 C37 4 40 12 41 32" fill=none stroke="url(#mg)" stroke-width=5.5 stroke-linecap=round /></svg><div><small id=marcaTxt>Mallora</small><h1>Apuração e Planejamento Previdenciário a partir do CNIS</h1></div></div><span><button id=btnAtu onclick="acao(this,atualizar,{ok:'Atualizado'})" title="Verifica se há versão mais recente publicada e recarrega, mantendo os dados digitados">↻ Atualizar</button> <button id=btnReset class=reset onclick="abrirReset()" aria-haspopup=dialog title="Apaga todos os dados guardados neste navegador e volta o sistema ao estado inicial">⟲ Resetar sistema</button> <span class=mut style="font-size:12px">versão <span id=verTxt></span></span></span></div><p>Cálculo executado inteiramente neste navegador: nenhum dado do CNIS é enviado a servidor. Valores em R$ de hoje (dez/2026), com parâmetros de 2026.</p></header>
 <div id=rstAviso role=status hidden></div>
-<dialog id=dlgReset onclose="$('#btnReset').focus()" aria-labelledby=dlgResetT aria-describedby=dlgResetD><h2 id=dlgResetT>Resetar o sistema e apagar todos os dados</h2>
-<p id=dlgResetD>Serão apagados definitivamente deste navegador: o CNIS carregado e a apuração; vínculos e remunerações editados; cenários salariais e contribuições manuais; parâmetros do planejamento; rascunhos de peças; a base de clientes, com as fichas e análises salvas (<b id=rstQtd></b>); a preferência “Guardar automaticamente” e o estado temporário do botão Atualizar. O sistema volta ao estado inicial, como no primeiro acesso.</p>
+<dialog id=dlgReset onclose="$('#btnReset').focus()" aria-labelledby=dlgResetT aria-describedby=dlgResetD><h2 id=dlgResetT>Tem certeza de que deseja apagar todos os dados?</h2>
+<p id=dlgResetD>Serão apagados definitivamente deste navegador: o CNIS carregado e a apuração; nome, sexo e data de nascimento do segurado; vínculos e remunerações editados; cenários salariais e contribuições manuais; parâmetros do planejamento; rascunhos de peças; a base de clientes, com as fichas e análises salvas (<b id=rstQtd></b>); a preferência “Guardar automaticamente” e o estado temporário do botão Atualizar. O sistema volta ao estado inicial, como no primeiro acesso.</p>
 <p class=mut>Nada precisa ser apagado em servidor, porque nenhum dado é enviado a ele. Arquivos já baixados para o computador (JSON, PDF, Word) não são afetados e devem ser descartados à parte, se for o caso.</p>
 <div class=rstBk><p><b>Recomendado:</b> baixe um backup antes de prosseguir. O arquivo restaura clientes e análises em Início › Importar base (JSON) e, com o sistema em branco, também o atendimento em curso e o rascunho de peças.</p><button class=p id=btnRstBk onclick="acao(this,exportarBackup,{ok:'Backup baixado'})">Baixar backup (JSON)</button></div>
-<p id=rstConfP hidden><label for=rstConf>Há clientes cadastrados. Para confirmar o apagamento da base, digite <b>APAGAR</b>:</label> <input id=rstConf autocomplete=off spellcheck=false oninput="rstChk()"></p>
-<p class=dlgAcoes><button autofocus onclick="fecharReset()">Cancelar</button> <button id=btnRstOk class=perigo onclick="acao(this,resetarSistema,{ok:'Dados apagados',confirma:'Confirma o apagamento definitivo de todos os dados deste navegador? A ação não pode ser desfeita.'})">Apagar tudo e reiniciar</button></p></dialog>
+<p class=dlgAcoes><button autofocus onclick="fecharReset()">Cancelar</button> <button id=btnRstOk class=perigo onclick="acao(this,resetarSistema,{ok:'Dados apagados'})">Sim, apagar tudo</button></p></dialog>
 <nav id=main><button data-t=0 onclick="tab(0)">Início</button><button data-t=1 class=on onclick="tab(1)">1. Dados / CNIS</button><button data-t=9 onclick="tab(9)">2. Simulador rápido</button><button data-t=2 onclick="tab(2)">3. Apuração</button><button data-t=3 onclick="tab(3)">4. Planejamento</button><button data-t=4 onclick="tab(4)">5. Imposto de renda</button><button data-t=6 onclick="tab(6)">6. Inconsistências do CNIS</button><button data-t=7 onclick="tab(7)">7. Glossário</button><button data-t=8 onclick="tab(8)">8. Como resolver</button><button data-t=10 onclick="tab(10)">9. Peças e requerimentos</button><button data-t=5 onclick="tab(5)">10. Relatório</button></nav>
 <div id=cliBar class=cliBar role=region aria-label="Cliente em atendimento"></div>
 <main>
+<div id=idAviso class="card idAviso" role=status hidden><b>Informe o sexo e a data de nascimento do segurado.</b> Os cálculos dependem desses dados: preencha-os na aba 1. Dados / CNIS ou importe o CNIS, que traz a data de nascimento. <button class=p onclick="tab(1)">Ir para Dados / CNIS</button></div>
 <section class=tab id=t0 hidden>
 <div class="card hero"><div class=heroTop><div><h2 id=escTit>Painel do escritório</h2><p class=mut style="margin:0 0 10px">Controle de clientes, fichas com análises salvas e acompanhamento previdenciário. Os dados ficam somente neste navegador.</p></div><label>Nome do escritório <input id=escNomeIn maxlength=80 style="width:180px" onchange="setEscNome(this.value)"></label></div><div class=kp id=escKpis></div></div>
 <div class=card><h2>Novo atendimento</h2><p class=mut>O caminho mais rápido é importar o CNIS: o cadastro é preenchido com nome, CPF, NIT, nascimento e nome da mãe do extrato, e os vínculos e remunerações são carregados para o cálculo. Os dados do CNIS têm preferência sobre os digitados.</p>
@@ -87,7 +88,7 @@ tr.ativo td{background:var(--hl)}
 <p><button class=p onclick="acao(this,exportarBase,{ok:'Exportado'})">Exportar base (JSON)</button> <button id=btnImpBase onclick="$('#fileBase').click()">Importar base (JSON)</button><input type=file id=fileBase accept="application/json,.json" hidden onchange="const f=this.files[0];this.value='';if(f)acao($('#btnImpBase'),()=>importarBase(f),{ok:'Importada'})"> <button onclick="acao(this,apagarBase,{ok:'Apagada',confirma:'Apagar TODOS os clientes e análises deste navegador? A ação não pode ser desfeita: exporte a base antes, se quiser conservá-la.'})">Apagar base deste navegador</button></p><p class=mut>A importação acrescenta os clientes do arquivo e atualiza os já existentes (prevalece a versão mais recente). A guarda segue a opção “Guardar automaticamente” da aba Dados / CNIS.</p></div>
 </section>
 <section class=tab id=t1>
-<div class=card><h2>Segurado</h2><label>Nome <input id=nome style="width:260px" onchange="st.nome=this.value"></label><label>Sexo <select id=sexo onchange="st.sexo=this.value">  <option value=M>Masculino</option><option value=F>Feminino</option></select></label><label>Nascimento <input type=date id=nasc onchange="setNasc(this.value)"></label></div>
+<div class=card><h2>Segurado</h2><label>Nome <input id=nome style="width:260px" onchange="st.nome=this.value"></label><label>Sexo <select id=sexo onchange="st.sexo=this.value;salvarLocal()"><option value="">Selecione</option><option value=M>Masculino</option><option value=F>Feminino</option></select></label><label>Nascimento <input type=date id=nasc onchange="setNasc(this.value)"></label></div>
 <div class=card><h2>Importar CNIS</h2>
 <div id=drop class=drop><b>Arraste aqui o PDF do CNIS</b> ou <button type=button class=p id=btnPdf onclick="event.stopPropagation();$('#filePdf').click()">Selecionar PDF</button><input type=file id=filePdf accept="application/pdf,.pdf" hidden onchange="const f=this.files[0];this.value='';if(f)acao($('#btnPdf'),()=>lerPDF(f),{ok:'PDF lido'})"><div class=mut style="margin-top:6px;font-size:12px">O PDF é lido neste navegador; nenhum dado é enviado. Para obtê-lo: <a href="https://meu.inss.gov.br/" target=_blank rel="noopener noreferrer">Meu INSS</a> → entrar com gov.br → “Extrato de Contribuição (CNIS)” → baixar PDF.</div></div>
 <p class=mut>Alternativamente, cole o texto do CNIS (Meu INSS ou PDF). São lidas as competências com remuneração (tabelas por ano com JAN…DEZ, ou linhas MM/AAAA seguidas do valor) e pares de datas de início e fim dos vínculos. Confira sempre o resultado.</p><textarea id=txt placeholder="Cole aqui o CNIS" aria-label="Texto do CNIS"></textarea><p><button class=p onclick="acao(this,lerTexto,{ok:'Lido'})">Ler texto</button> <span id=msgLer class=mut role=status aria-live=polite></span></p>
@@ -351,7 +352,7 @@ const $=s=>document.querySelector(s);
 const brl=v=>v==null||isNaN(v)?'—':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const fd=d=>d?d.toISOString().slice(0,10).split('-').reverse().join('/'):'—';
 const iso=d=>d?d.toISOString().slice(0,10):'';
-const st={sexo:'M',nasc:D(1973,9,25),vinc:[],rem:{},R:8000,ativ:'servicos',dep:0,desp:0,S:null,sobrevida:80,contab:false,
+const st={sexo:'',nasc:null,vinc:[],rem:{},R:8000,ativ:'servicos',dep:0,desp:0,S:null,sobrevida:80,contab:false,
  cens:[{nome:'Salário constante',trechos:[{ini:'2026-12',valor:null,real:0}]},{nome:'Crescimento real de 2% a.a.',trechos:[{ini:'2026-12',valor:null,real:2}]}],
  extra:[],usaEx:true,soRem:true,presume:true,nome:'',grp:'emp',mod:{emp:'emp',ci:'ci20',fac:'fac20'},cenSel:{emp:0,ci:0,fac:-1},baseFixa:{emp:5000,ci:8475.55,fac:1621}};
 function C(){return {sexo:st.sexo,nasc:st.nasc,vinc:st.vinc,rem:st.rem};}
@@ -424,7 +425,7 @@ function limparRem(){st.rem={};render();}
 function expJSON(){$('#json').value=JSON.stringify({sexo:st.sexo,nasc:iso(st.nasc),vinc:st.vinc.map(v=>({nome:v.nome,ini:iso(v.ini),fim:iso(v.fim),conta:v.conta,tc:v.tc})),rem:st.rem,cens:st.cens,extra:st.extra,nome:st.nome,soRem:st.soRem,presume:st.presume});}
 // Valida o objeto salvo (JSON ou armazenamento local) e devolve o estado normalizado; lança erro sem alterar st.
 function validarEstado(o){if(!o||typeof o!=='object')throw new Error('conteúdo vazio');
- const n={};n.sexo=o.sexo==='F'?'F':'M';n.nasc=parseISO(o.nasc);if(!n.nasc)throw new Error('data de nascimento inválida');
+ const n={};n.sexo=o.sexo===''?'':o.sexo==='F'?'F':'M';n.nasc=o.nasc==null||o.nasc===''?null:parseISO(o.nasc);if(o.nasc&&!n.nasc)throw new Error('data de nascimento inválida');
  if(!Array.isArray(o.vinc))throw new Error('lista de vínculos ausente');
  n.vinc=o.vinc.map((v,i)=>{const a=parseISO(v&&v.ini),b=parseISO(v&&v.fim);if(!a||!b)throw new Error('datas inválidas no vínculo '+(i+1));
   const o2={nome:String(v.nome||'Vínculo '+(i+1)).slice(0,120),ini:a,fim:b,conta:v.conta!==false,tc:v.tc!==false,ci:!!v.ci};if(Number.isInteger(+v.seq)&&+v.seq>0&&+v.seq<1000)o2.seq=+v.seq;return o2;});
@@ -1348,7 +1349,11 @@ function rRel(){const c=C(),S=baseS();const sim=simular(c,{cat:'ci20',base:S,ext
  h+=`<h3>VIII – Conclusão</h3>${conclusao(c,sim)}<p>As estimativas dependem da fidelidade das remunerações importadas, de lacunas sem registro no CNIS e das premissas de salário e inflação adotadas. Valores em R$ de hoje pressupõem teto e mínimo constantes em termos reais; os nominais aplicam a inflação projetada informada. Recolhimentos de 11% (CI e facultativo), de MEI e de facultativo baixa renda não computam tempo para as regras de tempo de contribuição, salvo complementação (art. 21, §3º, Lei 8.212/1991), mas computam para carência e para a aposentadoria por idade. O custo de contribuições em atraso desconsidera juros e multa (art. 45-A, Lei 8.212/1991). ** (tabelas de IRRF/redutor 2026 e tratamento do MEI) Documento de apoio, não substitui análise individual do advogado.</p><h3>Anexo I – Metodologia e ressalvas</h3>${metodologia(c)}<h3>Anexo II – Inconsistências do CNIS</h3>${htmlInconsist(c).replace(/<td class=acoes>[\s\S]*?<\/td>/g,'<td>abas “Como resolver” e “Peças e requerimentos”</td>')}<p class=mut style="font-size:12px">** Ponto que depende de confirmação em fonte oficial (legislação, ato normativo ou publicação do órgão competente) antes de uso em parecer ou peça.</p>`;
  $('#relBox').innerHTML=h;}
 function copiar(){const el=$('#relBox');const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy');}catch(e){}if(!ok)throw new Error('Não foi possível copiar: selecione e copie manualmente.');$('#msgCop').textContent='Relatório copiado.';}
+// Abas de cálculo exigem sexo e data de nascimento (em branco no estado inicial e após o reset).
+const ABAS_CALC=['2','3','4','5','6','9','10'];const idOk=()=>!!st.nasc&&(st.sexo==='M'||st.sexo==='F');
 function render(){const t=document.querySelector('nav#main button.on').dataset.t;lerPlan();rCliBar();
+ const bloq=ABAS_CALC.includes(t)&&!idOk();document.querySelector('main').classList.toggle('semId',bloq);$('#idAviso').hidden=!bloq;
+ if(bloq){salvarLocal();return;}
  if(t==='0')rInicio();else if(t==='1')rDados();else if(t==='2')rApur();else if(t==='9'){simPreencher();rSim();}else if(t==='6')$('#incBox').innerHTML=htmlInconsist(C());else if(t==='7')rGlos();else if(t==='8')rGuias();else if(t==='10')rPecas();else if(t==='3'||t==='4'){rPlan();rIR();}else if(t==='5'){rApur();rPlan();rIR();rRel();}
  salvarLocal();}
 
@@ -1402,7 +1407,7 @@ const ultAn=c=>c&&c.analises.length?c.analises[c.analises.length-1]:null;
 function acharCliente(cad,exceto){const cpf=soDig(cad.cpf),nit=soDig(cad.nit);
  return ESC.clientes.find(c=>c.id!==exceto&&((cpf&&soDig(c.cad.cpf)===cpf)||(nit&&soDig(c.cad.nit)===nit)))||null;}
 // ---- resumo de uma análise (mesmas premissas da aba Apuração e do relatório) ----
-function resumoAtual(){const c=C(),S=baseS();const sim=simular(c,{cat:'ci20',base:S,extras:false});const p=sim.primeira;
+function resumoAtual(){if(!idOk())throw new Error('Informe o sexo e a data de nascimento do segurado na aba 1. Dados / CNIS antes de salvar a análise.');const c=C(),S=baseS();const sim=simular(c,{cat:'ci20',base:S,extras:false});const p=sim.primeira;
  const ok=Object.values(sim.rotas).filter(r=>r.data);const mx=ok.length?ok.reduce((a,b)=>b.valor>a.valor?b:a):null;
  const inc={alta:0,media:0,baixa:0};try{inconsistencias(c).forEach(x=>{if(inc[x.grav]!=null)inc[x.grav]++;});}catch(e){}
  const f=filiacao(c);const n2=v=>v==null?null:Math.round(v*100)/100;
@@ -1645,12 +1650,9 @@ function exportarBackup(){const o={...JSON.parse(baseJSON()),tipo:'backup-comple
  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);return 'Backup baixado';}
 function abrirReset(){const d=$('#dlgReset'),n=ESC.clientes.length,an=ESC.clientes.reduce((t,c)=>t+((c.analises||[]).length),0);
  $('#rstQtd').textContent=n?`${n} cliente(s) e ${an} análise(s) salvas`:'nenhum cliente cadastrado';
- $('#rstConfP').hidden=!n;$('#rstConf').value='';rstChk();if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');}
+ if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');}
 function fecharReset(){const d=$('#dlgReset');if(typeof d.close==='function')d.close();else{d.removeAttribute('open');$('#btnReset').focus();}}
-const rstLiberado=()=>!ESC.clientes.length||$('#rstConf').value.trim().toUpperCase()==='APAGAR';
-function rstChk(){$('#btnRstOk').disabled=!rstLiberado();}
 async function resetarSistema(){
- if(!rstLiberado())throw new Error('Digite APAGAR para confirmar o apagamento da base de clientes.');
  _resetando=true;clearTimeout(_salvaT);_carregando=true;
  for(const s of [localStorage,sessionStorage]){try{const ks=[];for(let i=0;i<s.length;i++){const k=s.key(i);if(chaveDoSistema(k))ks.push(k);}ks.forEach(k=>s.removeItem(k));}catch(e){}}
  // O sistema não usa IndexedDB nem Cache Storage; se existirem nesta origem, são apagados por precaução.
