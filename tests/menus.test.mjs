@@ -44,7 +44,9 @@ test('Atualizar e Resetar com ícone SVG embutido; Resetar em vermelho; ícone r
       corZ: getComputedStyle(z).borderTopColor, icoZ: getComputedStyle(z.querySelector('svg')).color };
   });
   assert.deepEqual([r.a, r.z, r.nomeA, r.nomeZ], [true, true, 'Atualizar', 'Resetar sistema']);
-  assert.equal(r.corZ, 'rgb(229, 72, 77)'); assert.equal(r.icoZ, 'rgb(255, 90, 95)');
+  assert.equal(r.corZ, 'rgb(229, 72, 77)');
+  const so = await page.evaluate(() => ['btnAtu', 'btnReset'].map(id => { const b = document.getElementById(id), t = b.querySelector('.sr'); return t && getComputedStyle(t).width === '1px' && b.title.length > 10 && b.getBoundingClientRect().width < 60; }));
+  assert.deepEqual(so, [true, true], 'só ícone visível; nome no texto oculto e no title'); assert.equal(r.icoZ, 'rgb(255, 90, 95)');
   await page.evaluate(() => acao(document.getElementById('btnAtu'), () => 'ok'));
   await page.waitForFunction(() => { const b = document.getElementById('btnAtu'); return !b.dataset.ocupado && b.querySelector('svg.ico'); }, null, { timeout: 5000 });
 });
