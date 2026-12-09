@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-09.5"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-09.6"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
 <style>
 :root{/* Identidade visual Mallora: Carvão Profundo #0B0B0B, Dourado Refinado #D4AF6A, Off-white Quente #F6F3EA, Grafite #3A3A3A.
  --m-dourado-esc é tom escurecido do Dourado Refinado, usado só em texto sobre fundo claro para atender ao contraste WCAG AA. */
@@ -225,7 +225,7 @@ function parseCNIS(texto){
   if(m[1]){ano=+m[1];continue;}
   if(m[2]&&ano){const k=key(ano,MES[m[2].toUpperCase()]),v=parseBR(m[3]);if(v>0&&v<1e6&&rem[k]==null)rem[k]=v;}}
  const vinc=[];
- for(const ln of linhas){const sq=/^\s*(\d{1,3})\s+\d{3}\.\d{5}\.\d{2}-\d\s+(.*)$/.exec(ln);if(!sq||ehBeneficio(ln))continue;
+ for(let li=0;li<linhas.length;li++){const ln=linhas[li];const sq=/^\s*(\d{1,3})\s+\d{3}\.\d{5}\.\d{2}-\d\s+(.*)$/.exec(ln);if(!sq||ehBeneficio(ln))continue;
   const ds=[...sq[2].matchAll(/(?<![\/\d])\d{2}\/\d{2}\/\d{4}/g)];if(!ds.length)continue;
   const a=parseData(ds[0][0]);if(!a||a.getUTCFullYear()<=1950)continue;
   const resto=sq[2].slice(ds[ds.length-1].index+10),ur=/(?<![\/\d])(0[1-9]|1[0-2])\/((?:19|20)\d{2})(?![\/\d])/.exec(resto);
@@ -239,6 +239,8 @@ function parseCNIS(texto){
    obs=' (sem data fim no CNIS)';}
   const emp=(/^\s*([\d.\/-]{8,})\s/.exec(sq[2])||[])[1]||'';
   let nome=sq[2].slice(0,ds[0].index).replace(/^[\d.\/-]+\s+/,'').replace(/\s+\d+\s*$/,'').replace(/\s*(Empregado|Contribuinte|Facultativo|Segurado|Benef).*$/i,'').trim();
+  // nome longo quebrado em duas linhas pelo PDF (ex.: "ORBRAM ... VALORES" na linha de cima e "LTDA" na de baixo)
+  if(!nome)nome=nomeQuebrado(linhas[li-1],linhas[li+1]);
   const ci=/Contribuinte Individual|Facultativo/i.test(ln);
   // recolhimentos todos no plano simplificado: o vínculo não conta para tempo de contribuição (só idade), salvo complementação **
   const so123=ci&&lc123[+sq[1]]&&remSeq[+sq[1]]&&[...remSeq[+sq[1]]].every(k=>lc123[+sq[1]].has(k));
@@ -253,6 +255,12 @@ function parseCNIS(texto){
   if(ds.length>=2){const a=parseData(ds[0]),b=parseData(ds[1]);if(a&&b&&b>=a&&a.getUTCFullYear()>1950)vinc.push({nome:'Vínculo '+(vinc.length+1),ini:a,fim:b,conta:true,tc:true});}}
  return {rem,vinc,benef};
 }
+// Origem do Vínculo em duas linhas: o texto acima da linha do Seq. (antes do tipo de filiado) e o resto abaixo (antes de "Público")
+function nomeQuebrado(ant,prox){const cat=/\s*(Empregado|Contribuinte|Facultativo|Segurado|Benef)[\s\S]*$/i;
+ if(!ant||/Seq\.|\d{2}\/\d{2}\/\d{4}|Compet|Indicadores|Remunera/i.test(ant)||!cat.test(ant))return '';
+ let n=ant.replace(cat,'').trim();if(!n)return '';
+ if(prox&&!/\d{2}\/\d{4}|Seq\.|Compet|Indicadores|Remunera/i.test(prox)){const r=prox.replace(/\s*(P[uú]blico|Agente|Individual|Dom[eé]stico|Avulso)\b[\s\S]*$/i,'').trim();if(r&&r.length<=40)n+=' '+r;}
+ return n;}
 // Linha de benefício no CNIS: "Seq NIT NB Benefício <espécie> - <nome> <início> [<fim>] <situação>"
 // Espécies por incapacidade (auxílio por incapacidade temporária 31/91, aposentadoria por incapacidade permanente 32/92) **
 function ehBeneficio(ln){const m=/^\s*\d{1,3}\s+\d{3}\.\d{5}\.\d{2}-\d\s+(\d{6,12})?\s*Benef[ií]cio\s+(\d{1,3})\s*-\s*(.*)$/i.exec(ln);if(!m)return null;
@@ -281,18 +289,38 @@ function vincRem(vinc,rem){const out=[];for(const ks of Object.keys(rem)){const 
  const ov=vinc.filter(v=>+v.ini<=b0&&+v.fim>=a0);if(ov.length&&ov.every(v=>!v.conta))continue;const vv=ov.filter(v=>v.conta);
  const a=vv.length?Math.max(a0,Math.min(...vv.map(v=>+v.ini))):a0,b=vv.length?Math.min(b0,Math.max(...vv.map(v=>+v.fim))):b0;
  out.push({ini:new Date(a),fim:new Date(b),conta:true,tc:vv.length?vv.some(v=>v.tc!==false):true});}return out;}
-function tempoDias(vinc,ate,filtroTC){let s=0;for(const [a,b] of intervalos(vinc,filtroTC)){const f=Math.min(b,+ate);if(f>=a)s+=Math.round((f-a)/864e5)+1;}return s;}
-function ymd(dias){const a=Math.floor(dias/365),r=dias%365,m=Math.floor(r/30),d=r%30;return `${a}a ${m}m ${d}d`;}
+// ---- Tempo de contribuição na convenção do INSS (unidade: dia de contribuição; mês = 30, ano = 360) ----
+// Até 13/11/2019: contado de data a data (art. 188-G e art. 32, § 22-A, Decreto 3.048/1999, incluídos pelo Decreto 10.410/2020),
+// cada período em anos, meses e dias, com mês de 30 dias e o dia 31 tratado como 30, como no simulador do Meu INSS **.
+// A partir de 11/2019: a competência com salário de contribuição igual ou superior ao mínimo vale um mês integral,
+// independentemente dos dias trabalhados (art. 19-C, § 2º, Decreto 3.048/1999; art. 195, § 14, CF). Novembro de 2019 vale
+// o mês inteiro se houver atividade depois de 13/11/2019; se não houver, contam-se só os dias de 1º a 13 (data a data).
+const ANO=360,MESD=30;
+const d30=d=>Math.min(d.getUTCDate(),30);
+function dias360(a,b){return (b.getUTCFullYear()-a.getUTCFullYear())*ANO+(b.getUTCMonth()-a.getUTCMonth())*MESD+(d30(b)-d30(a)+1);}
+function tempoDias(vinc,ate,filtroTC){const iv=intervalos(vinc,filtroTC);let s=0;
+ const lim=+ate<=+EC?+ate:+dFim(kEC-1);
+ for(const [a,b] of iv){const f=Math.min(b,lim);if(f>=a)s+=dias360(new Date(a),new Date(f));}
+ if(+ate<=+EC)return s;
+ const cobre=(k,de)=>iv.some(([a,b])=>a<=+dFim(k)&&b>=Math.max(+dIni(k),de));
+ if(cobre(kEC,+EC+864e5))s+=MESD;else for(const [a,b] of iv){const x=Math.max(a,+dIni(kEC)),f=Math.min(b,+EC);if(f>=x)s+=dias360(new Date(x),new Date(f));}
+ const kA=kDe(ate);
+ for(let k=kEC+1;k<=kA;k++)if(cobre(k,+dIni(k)))s+=k<kA||+ate>=+dFim(k)?MESD:Math.min(MESD,...iv.filter(([a,b])=>a<=+ate&&b>=+dIni(k)).map(([a,b])=>dias360(new Date(Math.max(a,+dIni(k))),new Date(Math.min(b,+ate)))));
+ return s;}
+function ymd(dias){const a=Math.floor(dias/ANO),r=dias%ANO,m=Math.floor(r/MESD),d=r%MESD;return `${a}a ${m}m ${d}d`;}
 // ---- Média salarial (art. 26 EC 103: 100% das competências desde 07/1994) ----
 // A partir de 13/11/2019 (competência 11/2019), só se consideram, para tempo, carência e cálculo do salário de benefício,
 // as competências com salário de contribuição igual ou superior ao mínimo (art. 195, § 14, CF; art. 29 da EC 103/2019;
 // art. 19-E, caput, Decreto 3.048/1999). Antes disso, qualquer remuneração positiva é considerada.
 const kEC=key(2019,11);
 const valida=(k,v)=>v>0&&(k<kEC||v>=minEm(k)-0.005);
-function mediaPassada(rem){
+// Empregado com competência presumida (vínculo sem remuneração lançada): entra na média pelo salário mínimo da época, até a
+// prova do valor (art. 35, Lei 8.213/1991; art. 36, § 2º, Decreto 3.048/1999), como no simulador do Meu INSS.
+function mediaPassada(rem,pres){
  let soma=0,n=0;const k0=key(1994,7),itens=[];
  for(const ks of Object.keys(rem)){const k=+ks;if(k<k0||k>lastINPCkey+1||!valida(k,rem[k]))continue;
   const v=Math.min(rem[k],tetoEm(k));const f=fatorINPC(k);soma+=v*f;n++;itens.push({k,v,f,c:v*f});}
+ if(pres)for(const k of pres){if(k<k0||k>lastINPCkey+1||rem[k]!=null)continue;const v=minEm(k),f=fatorINPC(k);soma+=v*f;n++;itens.push({k,v,f,c:v*f,presumido:true});}
  return {soma,n,media:n?soma/n:0,itens};}
 function carencia(rem){let n=0;for(const ks of Object.keys(rem)){const k=+ks;if(valida(k,rem[k]))n++;}return n;}
 // ---- Regras (EC 103/2019) ----
@@ -351,13 +379,13 @@ function simular(c,pl){
    if(k<kHoje){if(e.valor>0){if(c.rem[k]==null)novos.add(k);rem[k]=e.valor;custoEx+=.2*clampSC(e.valor);nEx++;}}else exFut[k]=e;}
   if(e.k0<kHoje&&e.valor>0)vinc.push({ini:dIni(e.k0),fim:new Date(Math.min(+dFim(e.k1),+HOJE-864e5)),conta:true,tc:e.tc!==false});}
  const pres=presumidos(c.vinc,rem);const remT={};for(const ks of Object.keys(rem)){const k=+ks;if(valida(k,rem[k]))remT[k]=rem[k];}for(const k of pres)remT[k]=0;
- const vT=st.soRem?vincRem(vinc,remT):vinc;const t0=tempoDias(vT,HOJE,true),tEC=tempoDias(vT,EC,true),tA0=tempoDias(vT,HOJE,false);
+ const vT=st.soRem?vincRem(vinc,remT):vinc;const fimAnt=dFim(kHoje-1);const tB=tempoDias(vT,fimAnt,true),tEC=tempoDias(vT,EC,true),tAB=tempoDias(vT,fimAnt,false);
  // carência: recolhimentos em atraso de competências sem registro não contam (art. 27, II, Lei 8.213/1991);
  // após 13/11/2019, competência abaixo do mínimo não conta (art. 195, § 14, CF)
  let car0=pres.size;for(const ks of Object.keys(rem)){const k=+ks;if(novos.has(k)||k>=kHoje)continue;if(valida(k,rem[k]))car0++;}
  // filiação anterior à EC 103/2019: condição das regras de transição (arts. 15 a 18 e 20); posterior: regra permanente (art. 19)
  const fil=filiacao({vinc,rem:remT});const preEC=!!fil&&+fil<+EC;
- const pas=mediaPassada(rem);
+ const pas=mediaPassada(rem,pres);
  const N=12*HORIZ,fut=[];
  for(let i=0;i<N;i++){const k=kHoje+i;let m=null;
   if(exFut[k]){const e=exFut[k];if(e.valor>0){const sc=clampSC(e.valor);m={sc,tc:e.tc!==false,custo:.2*sc,ex:1};}}
@@ -367,24 +395,31 @@ function simular(c,pl){
  const cS=[0],cN=[0],cC=[0],cK=[0];
  // competência corrente já lançada no CNIS (soTempo): entra na média por mediaPassada e aqui conta para tempo e carência
  fut.forEach((m,i)=>{const n=m&&!m.soTempo;cS.push(cS[i]+(n?m.sc:0));cN.push(cN[i]+(n?1:0));cC.push(cC[i]+(m&&(m.soTempo||m.sc>=P.minimo-0.005)?1:0));cK.push(cK[i]+(m?m.custo:0));});
- const MAX=Math.floor((N-1)*30.4)-1;const tt=new Int32Array(MAX+1),ta=new Int32Array(MAX+1);let acc=t0,accA=tA0;
- for(let o=0;o<=MAX;o++){const i=kDe(new Date(+HOJE+o*864e5))-kHoje;if(o>0&&fut[i]){accA++;if(fut[i].tc)acc++;}tt[o]=acc;ta[o]=accA;}
- const T=R.tempo*365;
+ const MAX=Math.floor((N-1)*30.4)-1;const tt=new Int32Array(MAX+1),ta=new Int32Array(MAX+1);
+ // competências futuras: mês integral quando completa; no mês em curso, os dias até a data (como o INSS na DER) **
+ const mT=[0],mA=[0];fut.forEach((m,i)=>{mT.push(mT[i]+(m&&m.tc?MESD:0));mA.push(mA[i]+(m?MESD:0));});
+ // mês em curso: conta até hoje se houver vínculo ativo (empregado com vínculo em aberto, como na DER do INSS) ou recolhimento
+ const ativo=f=>c.vinc.some(v=>v.conta&&(!f||v.tc!==false)&&+v.ini<=+HOJE&&+v.fim>=+HOJE);const atT=ativo(true),atA=ativo(false);
+ for(let o=0;o<=MAX;o++){const d=new Date(+HOJE+o*864e5),i=kDe(d)-kHoje,m=fut[i],p=d30(d);
+  const cT=m&&m.tc||(i===0&&atT),cA=m||(i===0&&atA);tt[o]=tB+mT[i]+(cT?p:0)+(i>0&&atT&&!(fut[0]&&fut[0].tc)?MESD:0);ta[o]=tAB+mA[i]+(cA?p:0)+(i>0&&atA&&!fut[0]?MESD:0);}
+ // tempo hoje: só o já realizado (competências completas e, com vínculo ativo, os dias do mês em curso)
+ const t0=tB+(atT?d30(HOJE):0),tA0=tAB+(atA?d30(HOJE):0);
+ const T=R.tempo*ANO;
  // Regras de transição: apenas para filiados até 13/11/2019 (caput dos arts. 15, 16, 17, 18 e 20 da EC 103/2019).
  // Regra permanente (art. 19): filiados após a EC. Carência de 180 contribuições (art. 25, II, Lei 8.213/1991).
  const def={
-  art15:{nome:'Art. 15 EC 103 (pontos)',ok:(tt,age,y)=>preEC&&tt>=T&&age+tt/365>=R.pontos(y)},
+  art15:{nome:'Art. 15 EC 103 (pontos)',ok:(tt,age,y)=>preEC&&tt>=T&&age+tt/ANO>=R.pontos(y)},
   art16:{nome:'Art. 16 EC 103 (idade progressiva)',ok:(tt,age,y)=>preEC&&tt>=T&&age>=R.idade16(y)},
-  art17:{nome:'Art. 17 EC 103 (pedágio 50%)',ok:(tt)=>preEC&&tEC>R.tempoPed*365&&tt>=T+0.5*Math.max(0,T-tEC)},
+  art17:{nome:'Art. 17 EC 103 (pedágio 50%)',ok:(tt)=>preEC&&tEC>R.tempoPed*ANO&&tt>=T+0.5*Math.max(0,T-tEC)},
   art20:{nome:'Art. 20 EC 103 (idade + pedágio 100%)',ok:(tt,age)=>preEC&&age>=R.idade20&&tt>=T+Math.max(0,T-tEC)},
-  art18:{nome:'Art. 18 EC 103 (idade + 15 anos)',ok:(tt,age,y,car,ta)=>preEC&&age>=R.idade18&&ta>=15*365&&car>=180},
-  art19:{nome:'Art. 19 EC 103 (regra permanente)',ok:(tt,age,y,car,ta)=>!preEC&&age>=R.idade19&&ta>=R.tempo19*365&&car>=180}};
+  art18:{nome:'Art. 18 EC 103 (idade + 15 anos)',ok:(tt,age,y,car,ta)=>preEC&&age>=R.idade18&&ta>=15*ANO&&car>=180},
+  art19:{nome:'Art. 19 EC 103 (regra permanente)',ok:(tt,age,y,car,ta)=>!preEC&&age>=R.idade19&&ta>=R.tempo19*ANO&&car>=180}};
  const est=o=>{const d=new Date(+HOJE+o*864e5);const i=Math.min(N-1,kDe(d)-kHoje);return {d,i,idade:idadeAnos(c.nasc,d),tt:tt[o],ta:ta[o],car:car0+cC[i]};};
  function ben(id,o){const e=est(o);const n=pas.n+cN[e.i+1];const media=n?(pas.soma+cS[e.i+1])/n:0;
   let coef=null,fp=null,v;
   if(id==='art20'){coef=100;v=media;}
-  else if(id==='art17'){fp=fatorPrev(e.tt/365,e.idade,c.sexo,e.d);v=media*fp.f;}
-  else{coef=coefPct(Math.floor((porIdade(id)?e.ta:e.tt)/365),c.sexo);v=media*coef/100;}
+  else if(id==='art17'){fp=fatorPrev(e.tt/ANO,e.idade,c.sexo,e.d);v=media*fp.f;}
+  else{coef=coefPct(Math.floor((porIdade(id)?e.ta:e.tt)/ANO),c.sexo);v=media*coef/100;}
   v=Math.min(Math.max(v,P.minimo),P.teto);
   return {id,nome:def[id].nome,data:e.d,off:o,idade:e.idade,tempo:porIdade(id)?e.ta:e.tt,car:e.car,media,coef,fp,valor:v,nF:cN[e.i+1],custo:cK[e.i+1]+custoEx};}
  const rotas={};
@@ -694,7 +729,7 @@ function rIR(){const R=st.R,o=opts();const rows=[['emp','Empregado'],['ci20','CI
  $('#irt').innerHTML=h;}
 // ---------- Painel, quadro explicativo e lacunas ----------
 const plural=(n,s,p)=>n+' '+(n===1?s:p);
-function ext(diasN){const a=Math.floor(diasN/365),r=diasN%365,m=Math.floor(r/30),d=r%30;const pt=[];if(a)pt.push(plural(a,'ano','anos'));if(m)pt.push(plural(m,'mês','meses'));if(d||!pt.length)pt.push(plural(d,'dia','dias'));return pt.length>1?pt.slice(0,-1).join(', ')+' e '+pt[pt.length-1]:pt[0];}
+function ext(diasN){const a=Math.floor(diasN/ANO),r=diasN%ANO,m=Math.floor(r/MESD),d=r%MESD;const pt=[];if(a)pt.push(plural(a,'ano','anos'));if(m)pt.push(plural(m,'mês','meses'));if(d||!pt.length)pt.push(plural(d,'dia','dias'));return pt.length>1?pt.slice(0,-1).join(', ')+' e '+pt[pt.length-1]:pt[0];}
 function difCal(a,b){let y=b.getUTCFullYear()-a.getUTCFullYear(),m=b.getUTCMonth()-a.getUTCMonth(),d=b.getUTCDate()-a.getUTCDate();
  if(d<0){m--;d+=new Date(Date.UTC(b.getUTCFullYear(),b.getUTCMonth(),0)).getUTCDate();}if(m<0){y--;m+=12;}
  const pt=[];if(y)pt.push(plural(y,'ano','anos'));if(m)pt.push(plural(m,'mês','meses'));if(d||!pt.length)pt.push(plural(d,'dia','dias'));return pt.length>1?pt.slice(0,-1).join(', ')+' e '+pt[pt.length-1]:pt[0];}
@@ -704,8 +739,10 @@ const faixaKs=(a,b)=>{const o=[];for(let k=a;k<=b;k++)o.push(k);return o;};
 function grupos(ks){const out=[];for(const k of ks.sort((a,b)=>a-b)){const l=out[out.length-1];if(l&&k===l[1]+1)l[1]=k;else out.push([k,k]);}return out;}
 // Composição do tempo por vínculo
 function composicao(c){return c.vinc.map(v=>{const k0=kDe(v.ini),k1=Math.min(kDe(v.fim),kHoje);let n=0,dd=0;
-  const pr=presumidos(c.vinc,c.rem);for(let k=k0;k<=k1;k++)if(c.rem[k]!=null||pr.has(k)){if(c.rem[k]!=null)n++;const a=Math.max(+dIni(k),+v.ini),b=Math.min(+dFim(k),+v.fim,+HOJE);if(b>=a)dd+=Math.round((b-a)/864e5)+1;}
-  const dv=Math.max(0,Math.round((Math.min(+v.fim,+HOJE)-v.ini)/864e5)+1);
+  const pr=presumidos(c.vinc,c.rem);for(let k=k0;k<=k1;k++)if(c.rem[k]!=null||pr.has(k)){if(c.rem[k]!=null)n++;const a=Math.max(+dIni(k),+v.ini),b=Math.min(+dFim(k),+v.fim,+HOJE);
+   // após 13/11/2019, competência válida = mês integral (art. 19-C, § 2º, Decreto 3.048/1999); antes, data a data (art. 188-G)
+   if(b>=a)dd+=k>=kEC&&k<kHoje&&(k>kEC||+v.fim>+EC)?(pr.has(k)||valida(k,c.rem[k])?MESD:0):dias360(new Date(a),new Date(b));}
+  const dv=+v.fim>=+v.ini?tempoDias([{ini:v.ini,fim:new Date(Math.min(+v.fim,+HOJE)),conta:true}],HOJE,false):0;
   return {v,n,dias:st.soRem?dd:dv,emCurso:+v.fim>=+HOJE-31*864e5};});}
 // Rótulo do término do vínculo na apuração e no relatório
 function fimRot(v,emCurso){if(fimIncerto(v)){if(v.semFim==='ultrem')return fd(v.fim)+' (estimado: última remuneração '+mmaa(v.uk)+'; sem data fim no CNIS)';
@@ -728,7 +765,7 @@ function lacunas(c){const out=[];const kLim=kHoje-2;const temRem=k=>c.rem[k]!=nu
  return out.sort((a,b)=>a.k-b.k);}
 function filiacao(c){const ks=Object.keys(c.rem).map(Number);const ds=c.vinc.map(v=>+v.ini);if(ks.length)ds.push(+dIni(Math.min(...ks)));return ds.length?new Date(Math.min(...ds)):null;}
 // Quadro explicativo das regras de transição
-function quadro(c,sim){const h=c.sexo==='M',R=REGRAS(c.sexo),ano=HOJE.getUTCFullYear(),idade=idadeAnos(c.nasc,HOJE);const T=R.tempo*365;const r=sim.rotas;
+function quadro(c,sim){const h=c.sexo==='M',R=REGRAS(c.sexo),ano=HOJE.getUTCFullYear(),idade=idadeAnos(c.nasc,HOJE);const T=R.tempo*ANO;const r=sim.rotas;
  const anoCap=(f,cap)=>{let y=ano;while(f(y)<cap&&y<2100)y++;return y;};
  const fmtI=x=>{const a=Math.floor(x),m=Math.round((x-a)*12);return a+' anos'+(m?' e '+m+' meses':'');};
  const ok=Object.values(r).filter(x=>x.data);const prim=sim.primeira;const maior=ok.length?ok.reduce((a,b)=>b.valor>a.valor?b:a):null;
@@ -740,9 +777,9 @@ function quadro(c,sim){const h=c.sexo==='M',R=REGRAS(c.sexo),ano=HOJE.getUTCFull
  L.push({id:'art16',regra:'Idade mínima progressiva',base:'EC 103/2019, art. 16',req:`${R.tempo} anos de contribuição e idade mínima (${fmtI(R.idade16(ano))} em ${ano}; ${h?65:62} anos a partir de ${anoCap(R.idade16,h?65:62)})`,
   sit:falta?`Faltam ${ext(falta)} de contribuição, contribuindo sem interrupção`:'Tempo de contribuição cumprido'+(idade>=R.idade16(ano)?'':'; falta a idade')});
  L.push({id:'art15',regra:'Pontos',base:'EC 103/2019, art. 15',req:`${R.tempo} anos de contribuição e soma de idade e tempo (${R.pontos(ano)} pontos em ${ano}; ${h?105:100} a partir de ${anoCap(R.pontos,h?105:100)})`,
-  sit:`Hoje soma cerca de ${(idade+sim.t0/365).toFixed(1).replace('.',',')} pontos`+(falta?`; o requisito de ${R.tempo} anos é o que decide`:'')});
+  sit:`Hoje soma cerca de ${(idade+sim.t0/ANO).toFixed(1).replace('.',',')} pontos`+(falta?`; o requisito de ${R.tempo} anos é o que decide`:'')});
  L.push({id:'art17',regra:'Pedágio de 50%',base:'EC 103/2019, art. 17',req:`Mais de ${R.tempoPed} anos de contribuição em 13/11/2019 (${h?'homem':'mulher'}), ${R.tempo} anos e pedágio de 50% do tempo que faltava; benefício com fator previdenciário`,
-  sit:`Tinha ${ext(sim.tEC)} em 13/11/2019`,na:sim.tEC<=R.tempoPed*365});
+  sit:`Tinha ${ext(sim.tEC)} em 13/11/2019`,na:sim.tEC<=R.tempoPed*ANO});
  L.push({id:'art20',regra:'Pedágio de 100%',base:'EC 103/2019, art. 20',req:`${R.idade20} anos de idade, ${R.tempo} anos de contribuição e pedágio de 100% do tempo que faltava em 13/11/2019`,
   sit:sim.tEC<T?`Faltavam ${ext(T-sim.tEC)} em 13/11/2019; o pedágio dobra esse tempo`:'Tempo já cumprido em 13/11/2019'});
  L.push({id:'art19',regra:'Regra permanente',base:'EC 103/2019, art. 19',req:`${h?65:62} anos de idade e ${h?20:15} anos de contribuição, para filiados após a emenda`,
@@ -756,11 +793,11 @@ function quadro(c,sim){const h=c.sexo==='M',R=REGRAS(c.sexo),ano=HOJE.getUTCFull
 function htmlQuadro(q){return '<div class=sc><table><tr><th>Regra e base legal</th><th>Requisito</th><th>Situação atual</th><th>Data estimada e avaliação</th></tr>'+q.map(x=>`<tr><td><b>${x.regra}</b><br><span class=mut>${x.base}</span></td><td>${x.req}</td><td>${x.sit}</td><td>${x.data}<br><b>${x.av}</b></td></tr>`).join('')+'</table></div>';}
 function htmlComposicao(c){const cp=composicao(c);if(!cp.length)return '<p class=mut>Nenhum vínculo informado.</p>';
  return '<div class=sc><table><tr><th>Vínculo</th><th>Período</th><th>Compet. c/ remuneração</th><th>Tempo contado</th></tr>'+cp.map(x=>`<tr><td>${esc(x.v.nome)}</td><td>${fd(x.v.ini)} a ${fimRot(x.v,x.emCurso)}</td><td>${x.n}</td><td>${ext(x.dias)}</td></tr>`).join('')
-  +`<tr class=totLin><td colspan=3><b>Total apurado</b> <span class=mut>(períodos concomitantes, inclusive da mesma empregadora, contados uma única vez)</span></td><td><b>${ext(simular(c,{cat:'parar',extras:false}).t0)}</b></td></tr>`+'</table></div>'+barras(cp.map(x=>({n:x.v.nome,v:x.dias/365})),'anos');}
+  +`<tr class=totLin><td colspan=3><b>Total apurado</b> <span class=mut>(períodos concomitantes, inclusive da mesma empregadora, contados uma única vez)</span></td><td><b>${ext(simular(c,{cat:'parar',extras:false}).t0)}</b></td></tr>`+'</table></div>'+barras(cp.map(x=>({n:x.v.nome,v:x.dias/ANO})),'anos');}
 function htmlLacunas(c){const l=lacunas(c);if(!l.length)return '<p>Não foram identificadas lacunas nem competências pendentes.</p>';
  return '<div class=sc><table><tr><th>Período</th><th>Referência</th><th>Meses</th><th>Situação no CNIS</th><th>Providência possível</th></tr>'+l.map(x=>`<tr><td>${x.per}</td><td>${esc(x.ref)}</td><td>${x.meses}</td><td>${x.sit}</td><td>${x.prov}</td></tr>`).join('')+'</table></div>';}
 // Indicadores principais
-function indicadores(c,sim){const R=REGRAS(c.sexo),idade=idadeAnos(c.nasc,HOJE);const r18=sim.rotas.art18;const T=R.tempo*365;const rT=[sim.rotas.art16,sim.rotas.art15].filter(x=>x.data).sort((a,b)=>a.off-b.off)[0];
+function indicadores(c,sim){const R=REGRAS(c.sexo),idade=idadeAnos(c.nasc,HOJE);const r18=sim.rotas.art18;const T=R.tempo*ANO;const rT=[sim.rotas.art16,sim.rotas.art15].filter(x=>x.data).sort((a,b)=>a.off-b.off)[0];
  const nRem=Object.keys(c.rem).filter(k=>+k<kHoje).length;
  return [['Tempo de contribuição hoje',ext(sim.t0),`${nRem} competências com remuneração; carência ${sim.car0} de 180`],
   ['Idade atual',difCal(c.nasc,HOJE).replace(/ e \d+ dias?$/,''),'Nascimento em '+fd(c.nasc)],
@@ -857,8 +894,8 @@ function htmlGraficosPainel(c,sim){const R=REGRAS(c.sexo);const ok=Object.values
  let h='';
  if(ok.length)h+='<h3>Contagem regressiva por rota</h3>'+barras(ok.map(x=>({n:x.nome.replace(' EC 103',''),v:x.off/365.25})),'anos')+'<p class=mut>Anos que faltam, a partir de hoje, até a data estimada de cada rota viável.</p>';
  const s=serieAniv(c,sim);
- if(s.length>1){h+='<h3>Tempo de contribuição acumulado por idade</h3>'+linhas([{n:'Tempo de contribuição (anos)',c:'#8A6A2F',p:s.map(x=>[x.a,x.tt/365])}],'idade','anos',x=>x.toFixed(0),720,300,[{y:15,t:'15 anos (art. 18)'},{y:R.tempo,t:R.tempo+' anos (arts. 15 e 16)'}])+'<p class=mut>Projeção com contribuição ininterrupta a partir de hoje.</p>';
-  h+='<h3>Coeficiente estimado do benefício</h3>'+linhas([{n:'Coeficiente (% da média)',c:'#2d7d46',p:s.map(x=>[x.a,coefPct(Math.floor(x.ta/365),c.sexo)])}],'idade na aposentadoria','%',x=>x.toFixed(0))+`<p class=mut>60% da média com acréscimo de 2 pontos percentuais por ano completo de contribuição que exceder ${R.excede} anos (art. 26, §§ 2º e 5º, EC 103/2019).</p>`;}
+ if(s.length>1){h+='<h3>Tempo de contribuição acumulado por idade</h3>'+linhas([{n:'Tempo de contribuição (anos)',c:'#8A6A2F',p:s.map(x=>[x.a,x.tt/ANO])}],'idade','anos',x=>x.toFixed(0),720,300,[{y:15,t:'15 anos (art. 18)'},{y:R.tempo,t:R.tempo+' anos (arts. 15 e 16)'}])+'<p class=mut>Projeção com contribuição ininterrupta a partir de hoje.</p>';
+  h+='<h3>Coeficiente estimado do benefício</h3>'+linhas([{n:'Coeficiente (% da média)',c:'#2d7d46',p:s.map(x=>[x.a,coefPct(Math.floor(x.ta/ANO),c.sexo)])}],'idade na aposentadoria','%',x=>x.toFixed(0))+`<p class=mut>60% da média com acréscimo de 2 pontos percentuais por ano completo de contribuição que exceder ${R.excede} anos (art. 26, §§ 2º e 5º, EC 103/2019).</p>`;}
  return h;}
 function sintese(c,sim){const p=sim.primeira;if(!p)return '<p>Com as premissas informadas, nenhuma regra é alcançável no horizonte de 36 anos.</p>';const R=REGRAS(c.sexo);
  const rT=[sim.rotas.art16,sim.rotas.art15].filter(x=>x.data).sort((a,b)=>a.off-b.off)[0];
@@ -883,7 +920,7 @@ function conclusao(c,sim){const p=sim.primeira;const l=lacunas(c);let h='';
  if(rec.length)h+='<p>Recomenda-se '+rec.map((r,i)=>(i===0?'em primeiro lugar, ':i===rec.length-1?'por fim, ':'em seguida, ')+r).join('; ')+'.</p>';
  return h;}
 function metodologia(c){const ks=Object.keys(c.rem).map(Number);const baixo=ks.filter(k=>k<kHoje&&c.rem[k]<minEm(k)-0.005);
- return `<p>${st.soRem?'Contou-se como tempo apenas a competência com remuneração lançada no CNIS'+(st.presume?' ou, em vínculo de empregado, com recolhimento presumido (art. 33, § 5º, Lei 8.212/1991; art. 34, I, Lei 8.213/1991)':'')+', limitada ao período do vínculo correspondente':'Contou-se como tempo todo o período dos vínculos marcados'}, com ano de 365 dias e mês de 30 dias na exibição. A projeção supõe contribuição ininterrupta a partir de hoje, salvo cenário diverso no planejamento. Não há conversão de tempo especial. Vínculos concomitantes não somam tempo em duplicidade.</p>`+
+ return `<p>${st.soRem?'Contou-se como tempo apenas a competência com remuneração lançada no CNIS'+(st.presume?' ou, em vínculo de empregado, com recolhimento presumido (art. 33, § 5º, Lei 8.212/1991; art. 34, I, Lei 8.213/1991)':'')+', limitada ao período do vínculo correspondente':'Contou-se como tempo todo o período dos vínculos marcados'}, contado de data a data até 13/11/2019 (mês de 30 dias, art. 188-G do Decreto 3.048/1999) e por competência integral a partir de 11/2019 (art. 19-C, § 2º), com ano de 12 meses e mês de 30 dias, como no simulador do Meu INSS. A projeção supõe contribuição ininterrupta a partir de hoje, salvo cenário diverso no planejamento. Não há conversão de tempo especial. Vínculos concomitantes não somam tempo em duplicidade.</p>`+
  (baixo.length?`<p>Competências com remuneração inferior ao salário mínimo da época: ${grupos(baixo).map(([a,b])=>faixaK(a,b)).join(', ')}. ${baixo.some(k=>k>=key(2019,11))?'As posteriores a 13/11/2019 só contam com complementação, utilização de excedente ou agrupamento (art. 195, § 14, CF; art. 29 da EC 103/2019).':''}</p>`:'')+
  `<p>Coeficiente calculado por ano completo de contribuição que exceder o mínimo, conforme a literalidade do art. 26, § 2º, da EC 103/2019. Pontos a conferir no texto oficial antes de qualquer peça ou requerimento **: o requisito de mais de 33/28 anos do art. 17 da EC 103/2019, o art. 25, II, da Lei 8.213/1991 (carência de 180 contribuições) e o art. 195, § 14, da Constituição Federal (competências abaixo do mínimo).</p>`;}
 // ---------- Inconsistências, glossário e orientações do CNIS ----------
