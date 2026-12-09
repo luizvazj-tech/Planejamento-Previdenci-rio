@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-09.4"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name=versao content="2026-12-09.5"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apuração e Planejamento Previdenciário (CNIS)</title>
 <style>
 :root{/* Identidade visual Mallora: Carvão Profundo #0B0B0B, Dourado Refinado #D4AF6A, Off-white Quente #F6F3EA, Grafite #3A3A3A.
  --m-dourado-esc é tom escurecido do Dourado Refinado, usado só em texto sobre fundo claro para atender ao contraste WCAG AA. */
@@ -490,10 +490,13 @@ async function lerPDF(f){const r=await pdfParaTexto(f);
 function avisoBenef(bs){if(!bs||!bs.length)return '';return ' Benefício(s) no CNIS fora da média e do tempo (renda mensal não é salário de contribuição): '+
  bs.map(b=>'Seq. '+b.seq+' espécie '+b.especie+' '+b.nome+(b.incap?' (por incapacidade: se intercalado com atividade, lance o salário de benefício em contribuições manuais **)':'')).join('; ')+'.';}
 function lerTexto(){if(!$('#txt').value.trim())throw new Error('Cole o texto do CNIS antes de ler.');const r=parseCNIS($('#txt').value);const nk=Object.keys(r.rem).length;
+ // novo extrato substitui as remunerações anteriores (sem isso, competência que só existia na leitura antiga, como a renda
+ // de benefício somada antes da versão 2026-12-09.3, permanecia e passava a ser a "última remuneração")
+ const tinha=Object.keys(st.rem).length;if(nk)st.rem={};
  for(const k in r.rem){st.rem[k]=Math.min(r.rem[k],1e6);}
  if(r.vinc.length&&confirm(r.vinc.length+' vínculo(s) detectado(s). Substituir a lista atual?'))st.vinc=r.vinc;
  const idn=identCNIS($('#txt').value);const pre=[];if(idn.nome){st.nome=idn.nome;pre.push('nome');}if(idn.nasc){st.nasc=parseISO(idn.nasc);pre.push('nascimento');}
- rManualLimpar();$('#msgLer').textContent=nk+' competência(s) com remuneração lidas.'+(pre.length?' '+pre.join(' e ')+' preenchidos pelo CNIS.':'')+avisoBenef(r.benef)+' Confira as datas dos vínculos.'+(!nk&&r.vinc.length?' ATENÇÃO: nenhuma remuneração encontrada; o extrato pode ter sido gerado sem as remunerações.':'');render();}
+ rManualLimpar();$('#msgLer').textContent=nk+' competência(s) com remuneração lidas.'+(pre.length?' '+pre.join(' e ')+' preenchidos pelo CNIS.':'')+avisoBenef(r.benef)+(nk&&tinha?' As remunerações lidas substituíram as da leitura anterior.':'')+' Confira as datas dos vínculos.'+(!nk&&r.vinc.length?' ATENÇÃO: nenhuma remuneração encontrada; o extrato pode ter sido gerado sem as remunerações.':'');render();}
 function addV(){st.vinc.push({nome:'Novo vínculo',ini:D(2026,1,1),fim:HOJE,conta:true,tc:true});render();}
 function delV(i){st.vinc.splice(i,1);render();}
 function editV(i,f,v){const x=st.vinc[i];if(!x)return;if(f==='nome')x.nome=String(v).slice(0,120);else if(f==='conta'||f==='tc')x[f]=!!v;
@@ -1952,7 +1955,7 @@ function rCliBar(){const el=$('#cliBar');if(!el)return;const c=cliente(ESC.ativo
 // recarrega sem cache e restaura os dados. Sem internet ou em arquivo local, avisa e nada se perde.
 const VERSAO=document.querySelector('meta[name=versao]').content;
 function estado(){lerPlan();return JSON.stringify({sexo:st.sexo,nasc:iso(st.nasc),vinc:st.vinc.map(v=>({...v,ini:iso(v.ini),fim:iso(v.fim)})),rem:st.rem,
- cens:st.cens,extra:st.extra,usaEx:st.usaEx,nome:st.nome,soRem:st.soRem,presume:st.presume,grp:st.grp,mod:st.mod,cenSel:st.cenSel,ciBase:2,baseFixa:st.baseFixa,S:st.S,carOpc:st.carOpc,
+ cens:st.cens,extra:st.extra,usaEx:st.usaEx,nome:st.nome,soRem:st.soRem,presume:st.presume,grp:st.grp,mod:st.mod,cenSel:st.cenSel,ciBase:2,remV:2,baseFixa:st.baseFixa,S:st.S,carOpc:st.carOpc,
  campos:Object.fromEntries(['R','ativ','dep','desp','sob','infl','txt'].map(id=>[id,$('#'+id).value]).concat([['contab',$('#contab').checked]])),
  aba:document.querySelector('nav#main button.on').dataset.t});}
 // Aplica um estado salvo (atualização ou armazenamento local), validando-o; devolve false se inválido.
@@ -1966,7 +1969,18 @@ function aplicarSalvo(o){let n;try{n=validarEstado(o);}catch(e){return false;}
  if(o.baseFixa&&typeof o.baseFixa==='object')for(const g of ['emp','ci','fac'])if(isFinite(+o.baseFixa[g]))st.baseFixa[g]=+o.baseFixa[g];
  st.S=isFinite(+o.S)&&+o.S>0?+o.S:null;
  for(const [id,v] of Object.entries(o.campos||{})){if(!['R','ativ','dep','desp','sob','infl','txt','contab'].includes(id))continue;const el=$('#'+id);if(!el)continue;if(id==='contab')el.checked=!!v;else el.value=String(v);}
+ // estados gravados antes da versão 2026-12-09.5 (inclusive fichas e a passagem do botão Atualizar) podem trazer renda de benefício
+ _depBenef=o.remV===2?0:depurarBenef(o.campos&&o.campos.txt);
  return true;}
+// Retira das remunerações a renda mensal de benefício (ex.: pensão por morte, espécie 21) que a leitura antiga somava ao salário
+// de contribuição, refazendo a leitura do texto do CNIS guardado no próprio estado. Só corrige a competência cujo valor
+// corresponde exatamente a recolhimento + renda do benefício (ou só à renda), preservando valores digitados (art. 28, Lei 8.212/1991) **
+let _depBenef=0;
+function depurarBenef(txt){if(!txt||!/Benef[ií]cio/i.test(txt))return 0;let r;try{r=parseCNIS(String(txt));}catch(e){return 0;}let n=0;
+ for(const b of r.benef)for(const [k,bv] of Object.entries(b.ks)){const kk=+k,at=st.rem[kk];if(at==null)continue;const prop=r.rem[kk]||0;
+  if(Math.abs(at-(prop+bv))<0.02){if(prop)st.rem[kk]=prop;else delete st.rem[kk];n++;}}
+ if(n){rManualLimpar();const m=$('#msgLer');if(m)m.textContent='Dados gravados em versão anterior: a renda do benefício foi retirada de '+n+' competência(s) das remunerações.';}
+ return n;}
 function restaurar(){let o;try{o=JSON.parse(sessionStorage.getItem('prevEstado')||'null');}catch(e){}sessionStorage.removeItem('prevEstado');if(!o||!aplicarSalvo(o))return false;
  tab(+o.aba||1);return true;}
 // ---------- armazenamento local (somente neste navegador; LGPD: dado pessoal tratado apenas no aparelho do usuário) ----------
